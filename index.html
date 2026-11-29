@@ -30,29 +30,31 @@
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100dvh;overscroll-behavior:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input{font:inherit;color:inherit}
-.app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 84px)}
-.view{display:none}.view.on{display:block}
+.app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 70px)}
+.view{display:none}.view.on{display:flex;flex-direction:column;flex:1;min-height:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:7px 12px;border-radius:999px;background:var(--soft);color:var(--sub)}
 .pill.fund{background:var(--fund-soft);color:var(--fund)}
 .pill select{appearance:none;border:0;background:none;font:inherit;color:var(--text);font-weight:600;padding:0}
-.amount{font-size:46px;font-weight:700;letter-spacing:-1px;text-align:right;margin:8px 2px 0;font-variant-numeric:tabular-nums;min-height:58px}
+.amount{font-size:40px;font-weight:700;letter-spacing:-1px;text-align:right;margin:4px 2px 0;font-variant-numeric:tabular-nums;line-height:1.2}
 .amount small{font-size:22px;font-weight:600;margin-left:2px;color:var(--sub)}
 .amount.empty{color:var(--muted)}
-.memo{width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;font-size:15px;text-align:right;outline:none}
+.memo{width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 2px;font-size:15px;text-align:right;outline:none}
 .memo::placeholder{color:var(--muted)}
-.lbl{font-size:12px;color:var(--sub);margin:12px 2px 6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.lbl{font-size:12px;color:var(--sub);margin:10px 2px 5px}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.chips .chip{font-size:13px;padding:7px 0;text-align:center;white-space:nowrap;letter-spacing:-.3px}
 .chip{font-size:14px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);transition:transform .1s}
 .chip:active{transform:scale(.96)}
 .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text);font-weight:600}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.seg .chip{text-align:center;padding:10px 4px}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
-.pad button{height:50px;border-radius:14px;background:var(--soft);border:0;font-size:22px;font-weight:500}
+.seg .chip{text-align:center;padding:9px 4px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:6px;margin-top:auto;padding-top:10px;flex:1 1 auto;min-height:150px;max-height:330px}
+.pad button{border-radius:14px;background:var(--soft);border:0;font-size:22px;font-weight:500}
 .pad button:active{background:var(--line)}
 .primary{width:100%;height:52px;border-radius:16px;background:var(--accent);color:#fff;font-size:17px;font-weight:700;margin-top:10px}
 .primary:active{opacity:.85}
@@ -60,10 +62,26 @@ input{font:inherit;color:inherit}
 .ghost.danger{color:var(--danger)}
 .editbar{display:none;justify-content:space-between;align-items:center;background:var(--accent-soft);color:var(--accent-text);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:6px}
 .editbar.on{display:flex}
-.editbar button{font-weight:600;color:var(--accent-text)}
+.editbar button{font-weight:600;color:var(--accent-text);margin-left:14px}
+.editbar button.danger{color:var(--danger)}
 h1{font-size:24px;font-weight:700;margin:6px 2px 14px;letter-spacing:-.4px}
 .day{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:18px 4px 6px}
 .list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fill{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.list.fill{flex:0 1 auto}
+.total{background:var(--soft);border-radius:18px;padding:18px;margin-bottom:12px}
+.total .k{font-size:13px;color:var(--sub)}
+.total .v{font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:2px;font-variant-numeric:tabular-nums}
+.total .v small{font-size:18px;font-weight:600;margin-left:2px;color:var(--sub)}
+.total .s{font-size:13px;color:var(--sub);margin-top:4px;font-variant-numeric:tabular-nums}
+.dayrow .a{display:flex;align-items:center;gap:6px}
+.dayrow .a i{font-style:normal;color:var(--muted);font-weight:400}
+.dayrow.zero{color:var(--muted)}
+.back{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.back button{font-size:26px;line-height:1;padding:2px 10px 4px 2px;color:var(--accent)}
+.back h1{margin:0;flex:1;font-size:20px}
+.back span{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
 .item{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}
 .item:active{background:var(--soft)}
@@ -153,7 +171,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
   </section>
 
   <section class="view" id="v-input">
-    <div class="editbar" id="editbar"><span>내역 수정 중</span><button id="edit-cancel">취소</button></div>
+    <div class="editbar" id="editbar"><span>내역 수정 중</span><span><button class="danger" id="in-delete">삭제</button><button id="edit-cancel">취소</button></span></div>
     <div class="top">
       <label class="pill"><select id="in-date" aria-label="날짜"></select></label>
       <span class="pill fund" id="in-fund"></span>
@@ -168,12 +186,20 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     <div class="seg" id="in-share"></div>
     <div class="pad" id="pad"></div>
     <button class="primary" id="in-save">저장</button>
-    <button class="ghost danger hide" id="in-delete">이 내역 삭제</button>
   </section>
 
   <section class="view" id="v-list">
-    <h1 id="list-total"></h1>
-    <div id="list-body"></div>
+    <div id="list-home" style="display:flex;flex-direction:column;min-height:0;flex:1">
+      <h1>내역</h1>
+      <div class="total" id="list-total"></div>
+      <div class="list fill" id="list-days"></div>
+      <p class="hint">날짜를 누르면 세부 내역이 보여요</p>
+    </div>
+    <div id="list-day" class="hide" style="display:flex;flex-direction:column;min-height:0;flex:1">
+      <div class="back"><button id="list-back" aria-label="뒤로">‹</button><h1 id="day-title"></h1><span id="day-total"></span></div>
+      <div class="list fill" id="list-body"></div>
+      <p class="hint">항목을 누르면 수정·삭제할 수 있어요</p>
+    </div>
   </section>
 
   <section class="view" id="v-settle">
@@ -335,7 +361,6 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     $('in-share').innerHTML = chipHtml([{ v: 'both', label: '같이 (반반)' }, { v: 0, label: esc(a) + '만' }, { v: 1, label: esc(b) + '만' }], draft.share);
     const editing = !!draft.id;
     $('editbar').classList.toggle('on', editing);
-    $('in-delete').classList.toggle('hide', !editing);
     $('in-save').textContent = editing ? '수정 저장' : '저장';
   }
   const asPerson = (v) => (v === 'fund' || v === 'both' ? v : Number(v));
@@ -396,25 +421,44 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     const share = e.share === 'both' ? '반반' : `${esc(e.share === 0 ? a : b)}만`;
     return `${payer}${share}`;
   }
-  function renderList() {
-    const total = state.expenses.reduce((s, e) => s + e.amount, 0);
-    $('list-total').textContent = `총 ${won(total)}원`;
-    if (!state.expenses.length) { $('list-body').innerHTML = '<div class="empty-st">아직 기록이 없어요.<br>입력 탭에서 첫 지출을 남겨보세요.</div>'; return; }
-    const sorted = [...state.expenses].sort((x, y) => y.created - x.created);
-    const groups = sorted.reduce((acc, e) => ({ ...acc, [e.date]: [...(acc[e.date] || []), e] }), {});
-    const order = Object.keys(groups).filter((d) => d !== 'pre').sort().reverse().concat(groups.pre ? ['pre'] : []);
-    $('list-body').innerHTML = order.map((d) => {
-      const items = groups[d];
-      const sum = items.reduce((s, e) => s + e.amount, 0);
-      const idx = Calc.dayIndex(state.trip.start, d);
-      const head = d === 'pre' ? '여행 전 · 미리 결제' : idx >= 1 && d <= state.trip.end ? `${idx}일차 · ${fmtDate(d)}` : `여행 기간 밖 · ${fmtDate(d)}`;
-      return `<div class="day"><span>${head}</span><span>${won(sum)}원</span></div>
-        <div class="list">${items.map((e) => { const c = catOf(e.cat); return `
-          <button class="item" data-id="${esc(e.id)}"><span class="ico">${c.ico}</span>
-            <span class="t"><div class="n">${esc(e.memo || c.name)}</div><div class="m">${tagHtml(e)}</div></span>
-            <span class="a">${won(e.amount)}</span></button>`; }).join('')}</div>`;
-    }).join('') + '<p class="empty-st" style="padding:16px">항목을 누르면 수정·삭제할 수 있어요</p>';
+  let listDay = null;
+  function dayLabel(d) {
+    if (d === 'pre') return '여행 전 · 미리 결제';
+    const idx = Calc.dayIndex(state.trip.start, d);
+    return idx >= 1 && d <= state.trip.end ? `${idx}일차 · ${fmtDate(d)}` : `여행 기간 밖 · ${fmtDate(d)}`;
   }
+  const sumOf = (list) => list.reduce((s, e) => s + e.amount, 0);
+  function renderList() {
+    const all = state.expenses;
+    const fundSum = sumOf(all.filter((e) => e.payer === 'fund'));
+    $('list-total').innerHTML = `<div class="k">총 지출 · ${all.length}건</div><div class="v">${won(sumOf(all))}<small>원</small></div>
+      <div class="s">개인 결제 ${won(sumOf(all) - fundSum)} · 공금 ${won(fundSum)}</div>`;
+    const stray = [...new Set(all.map((e) => e.date))].filter((d) => d !== 'pre' && !tripDays().includes(d)).sort();
+    const days = ['pre', ...tripDays(), ...stray];
+    $('list-days').innerHTML = days.map((d) => {
+      const items = all.filter((e) => e.date === d);
+      return `<button class="item dayrow${items.length ? '' : ' zero'}" data-day="${esc(d)}">
+        <span class="t"><div class="n">${dayLabel(d)}</div><div class="m">${items.length}건</div></span>
+        <span class="a">${won(sumOf(items))}<i>›</i></span></button>`;
+    }).join('');
+    const showDay = listDay !== null;
+    $('list-home').classList.toggle('hide', showDay);
+    $('list-day').classList.toggle('hide', !showDay);
+    if (!showDay) return;
+    const items = all.filter((e) => e.date === listDay).sort((x, y) => y.created - x.created);
+    $('day-title').textContent = dayLabel(listDay);
+    $('day-total').textContent = `${won(sumOf(items))}원`;
+    $('list-body').innerHTML = items.length ? items.map((e) => { const c = catOf(e.cat); return `
+      <button class="item" data-id="${esc(e.id)}"><span class="ico">${c.ico}</span>
+        <span class="t"><div class="n">${esc(e.memo || c.name)}</div><div class="m">${tagHtml(e)}</div></span>
+        <span class="a">${won(e.amount)}</span></button>`; }).join('')
+      : '<div class="empty-st">이 날은 기록이 없어요</div>';
+  }
+  $('list-days').addEventListener('click', (e) => {
+    const d = e.target.closest('.dayrow')?.dataset.day; if (!d) return;
+    listDay = d; renderList();
+  });
+  $('list-back').addEventListener('click', () => { listDay = null; renderList(); });
   $('list-body').addEventListener('click', (e) => {
     const id = e.target.closest('.item')?.dataset.id; if (!id) return;
     const x = state.expenses.find((v) => v.id === id); if (!x) return;
@@ -504,6 +548,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 
   document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.tab !== 'input' && draft && draft.id) draft = draftInit();
+    if (b.dataset.tab === 'list') listDay = null;
     show(b.dataset.tab);
   }));
 
