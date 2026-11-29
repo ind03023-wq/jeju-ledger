@@ -1,9 +1,16 @@
-const CACHE = 'jeju-ledger-v2';
-const ASSETS = ['./', './index.html', './calc.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png'];
+const CACHE = 'jeju-ledger-v3';
+const ASSETS = ['./', './calc.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png'];
 const NETWORK_TIMEOUT_MS = 2500;
 
+// Safari refuses redirected responses for navigations, so store a clean copy.
+const clean = (res) => (res.redirected ? res.blob().then((b) => new Response(b, { headers: res.headers })) : res);
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(ASSETS.map((url) => fetch(url, { cache: 'reload' }).then(clean).then((res) => c.put(url, res)))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -18,11 +25,12 @@ self.addEventListener('activate', (e) => {
 function fromNetwork(request) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('timeout')), NETWORK_TIMEOUT_MS);
-    fetch(request).then((res) => {
+    fetch(request).then(clean).then((res) => {
       clearTimeout(timer);
       if (res.ok) {
+        const key = request.mode === 'navigate' ? './' : request;
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(request, copy));
+        caches.open(CACHE).then((c) => c.put(key, copy));
       }
       resolve(res);
     }, (err) => { clearTimeout(timer); reject(err); });
@@ -31,9 +39,10 @@ function fromNetwork(request) {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+  const isPage = e.request.mode === 'navigate';
   e.respondWith(
     fromNetwork(e.request).catch(() =>
-      caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html'))
+      caches.match(isPage ? './' : e.request, { ignoreSearch: true }).then((hit) => hit || Response.error())
     )
   );
 });

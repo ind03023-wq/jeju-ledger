@@ -23,12 +23,9 @@
     const items = expenses.filter((e) => e.payer === 'fund');
     const spent = sum(items);
     const owed = owedBy(items);
-    return {
-      total: trip.fundPerPerson * 2,
-      spent,
-      left: trip.fundPerPerson * 2 - spent,
-      refund: owed.map((o) => Math.round(trip.fundPerPerson - o)),
-    };
+    const left = trip.fundPerPerson * 2 - spent;
+    const refund0 = Math.round(trip.fundPerPerson - owed[0]);
+    return { total: trip.fundPerPerson * 2, spent, left, refund: [refund0, left - refund0] };
   }
 
   // Personal: only what each person paid with their own money (pre-trip or during the trip).
@@ -36,7 +33,8 @@
     const items = expenses.filter((e) => e.payer !== 'fund');
     const paid = PEOPLE.map((p) => sum(items.filter((e) => e.payer === p)));
     const owed = owedBy(items);
-    return { paid, owed: owed.map(Math.round), transfer: toTransfer(paid[0] - owed[0]) };
+    const net0 = Math.round(paid[0] - owed[0]);
+    return { paid, owed: owed.map(Math.round), diff: [net0, -net0], transfer: toTransfer(net0) };
   }
 
   function settle(trip, expenses) {

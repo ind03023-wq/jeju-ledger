@@ -64,6 +64,21 @@ test('pre-trip and in-trip personal payments both count', () => {
   assert.deepEqual(r.personal.transfer, { from: 0, to: 1, amount: 5000 });
 });
 
+test('fund refunds can have mixed signs', () => {
+  const r = settle(trip, [{ amount: 150000, cat: 'shop', payer: 'fund', share: 0 }]);
+  assert.deepEqual(r.fund.refund, [-50000, 100000]);
+});
+
+test('odd fund split: refunds add up to what is left', () => {
+  const r = settle(trip, [{ amount: 1001, cat: 'food', payer: 'fund', share: 'both' }]);
+  assert.equal(r.fund.refund[0] + r.fund.refund[1], r.fund.left);
+});
+
+test('odd personal split: diff matches transfer exactly', () => {
+  const r = settle(trip, [{ amount: 1001, cat: 'food', payer: 0, share: 'both' }]);
+  assert.deepEqual(r.personal.diff, [r.personal.transfer.amount, -r.personal.transfer.amount]);
+});
+
 test('category totals sorted desc', () => {
   const r = settle(trip, sample);
   assert.deepEqual(r.byCat[0], { cat: 'car', amount: 120000 });
