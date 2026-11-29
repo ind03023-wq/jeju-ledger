@@ -178,9 +178,18 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 
   <section class="view" id="v-settle">
     <div id="settle-body"></div>
-    <div class="menu">
-      <button id="bk-copy">백업 복사 <span class="pct" style="width:auto">— 메모앱에 붙여두기</span></button>
+  </section>
+
+  <section class="view" id="v-more">
+    <h1>설정</h1>
+    <div class="day"><span>백업</span></div>
+    <div class="menu" style="margin-top:0">
+      <button id="bk-copy">백업 복사</button>
       <button id="bk-open">백업에서 복원</button>
+    </div>
+    <p class="note" style="margin:8px 4px 0">아이폰이 오래 안 쓴 웹앱 데이터를 지울 수 있어요. 가끔 백업을 복사해서 메모앱에 붙여두세요.</p>
+    <div class="day"><span>여행</span></div>
+    <div class="menu" style="margin-top:0">
       <button id="trip-edit">여행 정보 수정</button>
       <button class="danger" id="trip-reset">전체 초기화</button>
     </div>
@@ -197,6 +206,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
   <button data-tab="input" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>입력</button>
   <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>내역</button>
   <button data-tab="settle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>정산</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>설정</button>
 </div></nav>
 <div class="toast" id="toast"></div>
 
@@ -302,7 +312,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     draft = draftInit();
     show('input');
   });
-  $('setup-cancel').addEventListener('click', () => show('settle'));
+  $('setup-cancel').addEventListener('click', () => show('more'));
 
   /* ---------- input ---------- */
   function chipHtml(items, current) {
@@ -461,7 +471,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     $(view).appendChild($('bk-area'));
     $('bk-area').classList.toggle('hide'); $('bk-text').value = ''; $('bk-err').classList.add('hide');
   }
-  $('bk-open').addEventListener('click', () => toggleRestore('v-settle'));
+  $('bk-open').addEventListener('click', () => toggleRestore('v-more'));
   $('setup-restore').addEventListener('click', () => toggleRestore('v-setup'));
   const validPerson = (v, extra) => v === 0 || v === 1 || v === extra;
   function validate(data) {
