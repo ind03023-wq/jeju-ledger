@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { settle, dayIndex } = require('./calc.js');
+const { settle, dayIndex, summaryText } = require('./calc.js');
 
 const trip = { people: ['나', '지은'], fundPerPerson: 100000, start: '2026-12-12', end: '2026-12-14' };
 
@@ -77,6 +77,25 @@ test('odd fund split: refunds add up to what is left', () => {
 test('odd personal split: diff matches transfer exactly', () => {
   const r = settle(trip, [{ amount: 1001, cat: 'food', payer: 0, share: 'both' }]);
   assert.deepEqual(r.personal.diff, [r.personal.transfer.amount, -r.personal.transfer.amount]);
+});
+
+test('share text: transfer, personal table, fund, total', () => {
+  const t = { ...trip, name: '제주 여행' };
+  const text = summaryText(t, settle(t, sample));
+  assert.match(text, /제주 여행 정산 \(12\/12~12\/14\)/);
+  assert.match(text, /지은 → 나 49,000원/);
+  assert.match(text, /나 낸 돈 120,000 \/ 내 몫 71,000/);
+  assert.match(text, /지은 낸 돈 40,000 \/ 내 몫 89,000/);
+  assert.match(text, /공금 200,000원 · 146,000 사용 · 54,000 남음/);
+  assert.match(text, /나 27,000 돌려받기 · 지은 27,000 돌려받기/);
+  assert.match(text, /총 지출 306,000원/);
+});
+
+test('share text: no transfer and fund owed', () => {
+  const r = settle(trip, [{ amount: 150000, cat: 'shop', payer: 'fund', share: 0 }]);
+  const text = summaryText({ ...trip, name: '제주 여행' }, r);
+  assert.match(text, /주고받을 돈 없음/);
+  assert.match(text, /나 50,000 더 내기 · 지은 100,000 돌려받기/);
 });
 
 test('category totals sorted desc', () => {

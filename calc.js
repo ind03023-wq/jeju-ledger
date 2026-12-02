@@ -57,5 +57,31 @@
     return Math.round(ms / 86400000) + 1;
   }
 
-  return { settle, dayIndex };
+  const won = (n) => Math.round(n).toLocaleString('ko-KR');
+  const md = (iso) => { const [, m, d] = iso.split('-'); return `${Number(m)}/${Number(d)}`; };
+
+  // Plain-text settlement summary for sharing (KakaoTalk, Messages).
+  function summaryText(trip, r) {
+    const [a, b] = trip.people;
+    const P = r.personal, F = r.fund;
+    const transfer = P.transfer
+      ? `${trip.people[P.transfer.from]} → ${trip.people[P.transfer.to]} ${won(P.transfer.amount)}원`
+      : '주고받을 돈 없음';
+    const refund = (p) => `${trip.people[p]} ${won(Math.abs(F.refund[p]))} ${F.refund[p] >= 0 ? '돌려받기' : '더 내기'}`;
+    return [
+      `🍊 ${trip.name} 정산 (${md(trip.start)}~${md(trip.end)})`,
+      '',
+      '💳 개인 결제 정산',
+      transfer,
+      `· ${a} 낸 돈 ${won(P.paid[0])} / 내 몫 ${won(P.owed[0])}`,
+      `· ${b} 낸 돈 ${won(P.paid[1])} / 내 몫 ${won(P.owed[1])}`,
+      '',
+      `💰 공금 ${won(F.total)}원 · ${won(F.spent)} 사용 · ${F.left >= 0 ? won(F.left) + ' 남음' : won(-F.left) + ' 초과'}`,
+      `${refund(0)} · ${refund(1)}`,
+      '',
+      `총 지출 ${won(r.total)}원`,
+    ].join('\n');
+  }
+
+  return { settle, dayIndex, summaryText };
 });
