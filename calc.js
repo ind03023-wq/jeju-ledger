@@ -60,27 +60,42 @@
   const won = (n) => Math.round(n).toLocaleString('ko-KR');
   const md = (iso) => { const [, m, d] = iso.split('-'); return `${Number(m)}/${Number(d)}`; };
 
+  const MAX_ITEMS = 5;
+  function itemLine(list, labelOf) {
+    const sorted = [...list].sort((x, y) => y.amount - x.amount);
+    const shown = sorted.slice(0, MAX_ITEMS).map((e) => `${labelOf(e)} ${won(e.amount)}`).join(' + ');
+    const more = sorted.length > MAX_ITEMS ? ` 외 ${sorted.length - MAX_ITEMS}건` : '';
+    return `${shown}${more} = ${won(sum(list))}`;
+  }
+
   // Plain-text settlement summary for sharing (KakaoTalk, Messages).
-  function summaryText(trip, r) {
-    const [a, b] = trip.people;
+  function summaryText(trip, r, expenses, labelOf) {
+    const names = trip.people;
     const P = r.personal, F = r.fund;
-    const transfer = P.transfer
-      ? `${trip.people[P.transfer.from]} → ${trip.people[P.transfer.to]} ${won(P.transfer.amount)}원`
-      : '주고받을 돈 없음';
-    const refund = (p) => `${trip.people[p]} ${won(Math.abs(F.refund[p]))} ${F.refund[p] >= 0 ? '돌려받기' : '더 내기'}`;
-    return [
-      `🍊 ${trip.name} 정산 (${md(trip.start)}~${md(trip.end)})`,
-      '',
-      '💳 개인 결제 정산',
-      transfer,
-      `· ${a} 낸 돈 ${won(P.paid[0])} / 내 몫 ${won(P.owed[0])}`,
-      `· ${b} 낸 돈 ${won(P.paid[1])} / 내 몫 ${won(P.owed[1])}`,
-      '',
-      `💰 공금 ${won(F.total)}원 · ${won(F.spent)} 사용 · ${F.left >= 0 ? won(F.left) + ' 남음' : won(-F.left) + ' 초과'}`,
-      `${refund(0)} · ${refund(1)}`,
-      '',
-      `총 지출 ${won(r.total)}원`,
-    ].join('\n');
+    const personal = expenses.filter((e) => e.payer !== 'fund');
+    const lines = [`🍊 ${trip.name} 정산 (${md(trip.start)}~${md(trip.end)})`];
+    lines.push(P.transfer
+      ? `👉 ${names[P.transfer.from]} → ${names[P.transfer.to]} ${won(P.transfer.amount)}원 보내면 끝!`
+      : '👉 개인 결제는 주고받을 돈 없음');
+
+    if (personal.length) {
+      lines.push('', '[각자 결제한 것]');
+      PEOPLE.forEach((p) => {
+        const mine = personal.filter((e) => e.payer === p);
+        if (mine.length) lines.push(`${names[p]}: ${itemLine(mine, labelOf)}`);
+      });
+      lines.push('', '[1인 부담]', `${names[0]} ${won(P.owed[0])} · ${names[1]} ${won(P.owed[1])}`);
+      PEOPLE.forEach((p) => {
+        const only = personal.filter((e) => e.share === p);
+        if (only.length) lines.push(`(${names[p]}만 쓴 것: ${only.map((e) => `${labelOf(e)} ${won(e.amount)}`).join(', ')})`);
+      });
+    }
+
+    const used = `${won(F.spent)} 사용 · ${F.left >= 0 ? won(F.left) + ' 남음' : won(-F.left) + ' 초과'}`;
+    const even = F.refund[0] === F.refund[1] && F.refund[0] >= 0;
+    const refund = (p) => `${names[p]} ${won(Math.abs(F.refund[p]))} ${F.refund[p] >= 0 ? '돌려받기' : '더 내기'}`;
+    lines.push('', `[공금 ${won(F.total)}원]`, even ? `${used} → ${won(F.refund[0])}씩 나눠 갖기` : `${used}\n${refund(0)} · ${refund(1)}`);
+    return lines.join('\n');
   }
 
   return { settle, dayIndex, summaryText };

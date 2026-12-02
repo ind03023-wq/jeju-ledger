@@ -488,7 +488,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
         <table class="calc">
           <tr><th></th><th>${esc(a)}</th><th>${esc(b)}</th></tr>
           <tr><td>낸 돈</td><td>${won(P.paid[0])}</td><td>${won(P.paid[1])}</td></tr>
-          <tr><td>내 몫</td><td>${won(P.owed[0])}</td><td>${won(P.owed[1])}</td></tr>
+          <tr><td>1인 부담</td><td>${won(P.owed[0])}</td><td>${won(P.owed[1])}</td></tr>
           <tr class="d"><td>차이</td>${diff.map((n) => `<td class="${n > 0 ? 'plus' : n < 0 ? 'minus' : ''}">${signed(n)}</td>`).join('')}</tr>
         </table>
       </div>
@@ -504,7 +504,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 
   $('settle-body').addEventListener('click', (e) => {
     if (!e.target.closest('#share-btn')) return;
-    const text = Calc.summaryText(state.trip, Calc.settle(state.trip, state.expenses));
+    const text = Calc.summaryText(state.trip, Calc.settle(state.trip, state.expenses), state.expenses, (x) => x.memo || catOf(x.cat).name);
     if (navigator.share) {
       navigator.share({ text }).catch((err) => { if (err && err.name !== 'AbortError') copyText(text).then(() => toast('정산 내용을 복사했어요')); });
       return;
