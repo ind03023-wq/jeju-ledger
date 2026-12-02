@@ -95,20 +95,26 @@ h1{font-size:24px;font-weight:700;margin:6px 2px 14px;letter-spacing:-.4px}
 .tag.p0{background:var(--me-soft);color:var(--me)}
 .tag.p1{background:var(--fr-soft);color:var(--fr)}
 .empty-st{text-align:center;color:var(--sub);padding:60px 20px;font-size:15px;line-height:1.6}
-.s-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 10px}
+.s-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 8px}
 .s-head h1{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s-head h1 span{font-size:14px;font-weight:500;color:var(--sub);letter-spacing:0;margin-left:4px;font-variant-numeric:tabular-nums}
 .share{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);padding:8px 13px;border-radius:999px}
 .share svg{width:16px;height:16px}
 .share:active{opacity:.7}
-.hero{background:var(--accent);color:#fff;border-radius:18px;padding:14px 18px}
+.hero{background:var(--accent);color:#fff;border-radius:18px;padding:12px 16px}
 .hero .k{font-size:14px;font-weight:600;opacity:.9}
-.hero .v{font-size:34px;font-weight:800;margin-top:0;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.hero .v{font-size:30px;font-weight:800;margin-top:0;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .hero .v small{font-size:20px;font-weight:600;margin-left:2px;opacity:.9}
 .hero .v.sm{font-size:24px}
-.parts{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.3);font-size:13px;font-variant-numeric:tabular-nums}
-.parts span{opacity:.85}.parts b{font-weight:600;text-align:right}
-.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:8px}
+.parts{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.parts th{font-size:11px;font-weight:500;opacity:.8;text-align:right;padding:6px 0 2px;border-top:1px solid rgba(255,255,255,.3)}
+.parts th:first-child{text-align:left}
+.parts td{padding:2px 0;text-align:right;font-weight:600;width:74px}
+.parts td:first-child{text-align:left;font-weight:400;opacity:.9;width:auto}
+.parts td small{font-size:11px;opacity:.85}
+.parts tr.sum td{border-top:1px solid rgba(255,255,255,.3);padding-top:4px;font-weight:800}
+.parts tr.sum td:first-child{font-weight:600;opacity:1}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 16px;margin-top:6px}
 .calc{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 .calc th{font-size:13px;font-weight:600;color:var(--sub);text-align:right;padding:0 0 4px}
 .calc td{text-align:right;padding:4px 0}
@@ -188,7 +194,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     <div class="chips" id="in-cat"></div>
     <div class="lbl">누가 냈어?</div>
     <div class="seg" id="in-payer"></div>
-    <div class="lbl">누구 부담?</div>
+    <div class="lbl">개인 부담</div>
     <div class="seg" id="in-share"></div>
     <div class="pad" id="pad"></div>
     <button class="primary" id="in-save">저장</button>
@@ -482,15 +488,16 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
   function renderSettle() {
     const t = state.trip; const r = Calc.settle(t, state.expenses); const [a, b] = t.people;
     const P = r.personal, F = r.fund;
-    const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + won(Math.abs(n));
-    const diff = P.diff;
     const FN = r.final;
-    const arrow = (x) => `${esc(t.people[x.from])} → ${esc(t.people[x.to])} ${won(x.amount)}`;
     const hero = (FN.transfer
       ? `<div class="k">최종 정산 · ${esc(t.people[FN.transfer.from])} → ${esc(t.people[FN.transfer.to])}</div><div class="v">${won(FN.transfer.amount)}<small>원</small></div>`
       : `<div class="k">최종 정산</div><div class="v sm">주고받을 돈 없음</div>`)
-      + `<div class="parts"><span>개인 결제</span><b>${P.transfer ? arrow(P.transfer) : '없음'}</b>
-         <span>공금 ${F.left >= 0 ? '남은 돈' : '초과분'}</span><b>${FN.fundTransfer ? arrow(FN.fundTransfer) : '없음'}</b></div>`;
+      + `<table class="parts">
+          <tr><th>+ 받을 돈 · − 줄 돈</th><th>${esc(a)}</th><th>${esc(b)}</th></tr>
+          <tr><td>개인 결제</td><td>${Calc.signedWon(FN.personalNet[0])}</td><td>${Calc.signedWon(FN.personalNet[1])}</td></tr>
+          <tr><td>${Calc.fundLabel(F).replace(' (', '<br><small>(').replace(/\)$/, ')</small>')}</td><td>${Calc.signedWon(FN.fundNet[0])}</td><td>${Calc.signedWon(FN.fundNet[1])}</td></tr>
+          <tr class="sum"><td>합계</td><td>${Calc.signedWon(FN.net[0])}</td><td>${Calc.signedWon(FN.net[1])}</td></tr>
+        </table>`;
     const pct = F.total ? Math.min(100, (F.spent / F.total) * 100) : 0;
     $('settle-body').innerHTML = `
       <div class="s-head"><h1>${esc(t.name)} <span>총 ${won(r.total)}원</span></h1>
@@ -502,7 +509,6 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
           <tr><th></th><th>${esc(a)}</th><th>${esc(b)}</th></tr>
           <tr><td>낸 돈</td><td>${won(P.paid[0])}</td><td>${won(P.paid[1])}</td></tr>
           <tr><td>1인 부담</td><td>${won(P.owed[0])}</td><td>${won(P.owed[1])}</td></tr>
-          <tr class="d"><td>차이</td>${diff.map((n) => `<td class="${n > 0 ? 'plus' : n < 0 ? 'minus' : ''}">${signed(n)}</td>`).join('')}</tr>
         </table>
       </div>
       <div class="sec">

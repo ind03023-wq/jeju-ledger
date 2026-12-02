@@ -47,7 +47,15 @@
       : { from: other, to: holder, amount: -otherRefund };
     // net0 > 0 means person 0 receives
     const fundNet0 = holder === 0 ? -otherRefund : otherRefund;
-    return { holder, fundTransfer, transfer: toTransfer(personal.diff[0] + fundNet0) };
+    const net0 = personal.diff[0] + fundNet0;
+    return {
+      holder,
+      fundTransfer,
+      personalNet: personal.diff,
+      fundNet: [fundNet0, -fundNet0],
+      net: [net0, -net0],
+      transfer: toTransfer(net0),
+    };
   }
 
   function settle(trip, expenses) {
@@ -76,6 +84,13 @@
   const won = (n) => Math.round(n).toLocaleString('ko-KR');
   const md = (iso) => { const [, m, d] = iso.split('-'); return `${Number(m)}/${Number(d)}`; };
 
+  const signedWon = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + won(Math.abs(n));
+  // "공금 남은 돈 78,000 (인당 39,000)" — per-person part only when both get the same.
+  function fundLabel(F) {
+    const head = F.left >= 0 ? `공금 남은 돈 ${won(F.left)}` : `공금 초과 ${won(-F.left)}`;
+    return F.refund[0] === F.refund[1] && F.left !== 0 ? `${head} (인당 ${won(Math.abs(F.left) / 2)})` : head;
+  }
+
   const MAX_ITEMS = 5;
   function itemLine(list, labelOf) {
     const sorted = [...list].sort((x, y) => y.amount - x.amount);
@@ -92,9 +107,12 @@
     const FN = r.final;
     const arrow = (t) => `${names[t.from]} → ${names[t.to]} ${won(t.amount)}`;
     const lines = [`🍊 ${trip.name} 정산 (${md(trip.start)}~${md(trip.end)})`];
+    const pair = (v) => `${names[0]} ${signedWon(v[0])} · ${names[1]} ${signedWon(v[1])}`;
     lines.push(FN.transfer ? `👉 최종: ${arrow(FN.transfer)}원` : '👉 최종: 주고받을 돈 없음');
-    lines.push(`개인 결제: ${P.transfer ? arrow(P.transfer) : '없음'}`);
-    lines.push(`공금 ${F.left >= 0 ? '남은 돈' : '초과분'}: ${FN.fundTransfer ? arrow(FN.fundTransfer) : '없음'}`);
+    lines.push('(+ 받을 돈 · − 줄 돈)');
+    lines.push(`개인 결제: ${pair(FN.personalNet)}`);
+    lines.push(`${fundLabel(F)}: ${pair(FN.fundNet)}`);
+    lines.push(`합계: ${pair(FN.net)}`);
 
     if (personal.length) {
       lines.push('', '[각자 결제한 것]');
@@ -116,5 +134,5 @@
     return lines.join('\n');
   }
 
-  return { settle, dayIndex, summaryText };
+  return { settle, dayIndex, summaryText, fundLabel, signedWon };
 });

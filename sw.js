@@ -1,4 +1,4 @@
-const CACHE = 'jeju-ledger-v8';
+const CACHE = 'jeju-ledger-v9';
 const ASSETS = ['./', './calc.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png'];
 const NETWORK_TIMEOUT_MS = 2500;
 
