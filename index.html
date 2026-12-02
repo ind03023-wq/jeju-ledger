@@ -106,6 +106,8 @@ h1{font-size:24px;font-weight:700;margin:6px 2px 14px;letter-spacing:-.4px}
 .hero .v{font-size:34px;font-weight:800;margin-top:0;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .hero .v small{font-size:20px;font-weight:600;margin-left:2px;opacity:.9}
 .hero .v.sm{font-size:24px}
+.parts{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.3);font-size:13px;font-variant-numeric:tabular-nums}
+.parts span{opacity:.85}.parts b{font-weight:600;text-align:right}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:8px}
 .calc{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 .calc th{font-size:13px;font-weight:600;color:var(--sub);text-align:right;padding:0 0 4px}
@@ -116,9 +118,6 @@ h1{font-size:24px;font-weight:700;margin:6px 2px 14px;letter-spacing:-.4px}
 .sec-t{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;margin-bottom:10px}
 .sec-t span{font-size:12px;font-weight:400;color:var(--sub)}
 .note{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}
-.refund{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.refund>div{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:12px;font-variant-numeric:tabular-nums}
-.refund b{display:block;font-size:16px;margin-top:1px}.refund .minus{color:var(--danger)}
 .cats{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;row-gap:2px}
 .cats .r{padding:3px 0;font-size:13px}
 .pct{display:inline-block;width:40px;text-align:right;color:var(--muted);font-size:13px}
@@ -138,6 +137,7 @@ h1{font-size:24px;font-weight:700;margin:6px 2px 14px;letter-spacing:-.4px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:13px;color:var(--sub);margin:0 2px 6px}
 .field input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;outline:none}
+.field select{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;color:var(--text);appearance:none}
 .field input:focus{border-color:var(--accent)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .err{color:var(--danger);font-size:13px;margin:4px 2px}
@@ -166,7 +166,10 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
       <div class="field"><label for="f-p0">나</label><input id="f-p0" value="나"></div>
       <div class="field"><label for="f-p1">같이 가는 사람</label><input id="f-p1" placeholder="이름"></div>
     </div>
-    <div class="field"><label for="f-fund">공금 (1인당)</label><input id="f-fund" inputmode="numeric" value="100,000"></div>
+    <div class="row2">
+      <div class="field"><label for="f-fund">공금 (1인당)</label><input id="f-fund" inputmode="numeric" value="100,000"></div>
+      <div class="field"><label for="f-holder">공금 보관</label><select id="f-holder"></select></div>
+    </div>
     <p class="err hide" id="setup-err"></p>
     <button class="primary" id="setup-save">여행 시작</button>
     <button class="ghost hide" id="setup-cancel">취소</button>
@@ -185,7 +188,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     <div class="chips" id="in-cat"></div>
     <div class="lbl">누가 냈어?</div>
     <div class="seg" id="in-payer"></div>
-    <div class="lbl">누구 몫?</div>
+    <div class="lbl">누구 부담?</div>
     <div class="seg" id="in-share"></div>
     <div class="pad" id="pad"></div>
     <button class="primary" id="in-save">저장</button>
@@ -324,9 +327,15 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     $('f-p0').value = t ? t.people[0] : '나';
     $('f-p1').value = t ? t.people[1] : '';
     $('f-fund').value = won(t ? t.fundPerPerson : 100000);
+    renderHolder(t && t.fundHolder === 1 ? 1 : 0);
     $('setup-err').classList.add('hide');
     show('setup');
   }
+  function renderHolder(selected) {
+    const names = [$('f-p0').value.trim() || '나', $('f-p1').value.trim() || '같이 가는 사람'];
+    $('f-holder').innerHTML = names.map((n, i) => `<option value="${i}"${i === selected ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  }
+  ['f-p0', 'f-p1'].forEach((id) => $(id).addEventListener('input', () => renderHolder(Number($('f-holder').value) || 0)));
   const parseNum = (s) => Number(String(s).replace(/[^0-9]/g, '')) || 0;
   $('f-fund').addEventListener('input', (e) => { const n = parseNum(e.target.value); e.target.value = n ? won(n) : ''; });
   $('setup-save').addEventListener('click', () => {
@@ -337,7 +346,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     const err = !start || !end ? '날짜를 입력해주세요' : end < start ? '도착일이 출발일보다 빨라요' :
       !p0 || !p1 ? '두 사람 이름을 입력해주세요' : p0 === p1 ? '두 이름이 같아요' : null;
     if (err) { $('setup-err').textContent = err; $('setup-err').classList.remove('hide'); return; }
-    if (!save({ ...state, trip: { name, start, end, people: [p0, p1], fundPerPerson: fund } })) return;
+    if (!save({ ...state, trip: { name, start, end, people: [p0, p1], fundPerPerson: fund, fundHolder: Number($('f-holder').value) === 1 ? 1 : 0 } })) return;
     draft = draftInit();
     show('input');
   });
@@ -475,9 +484,13 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     const P = r.personal, F = r.fund;
     const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + won(Math.abs(n));
     const diff = P.diff;
-    const hero = P.transfer
-      ? `<div class="k">개인 결제 정산 · ${esc(t.people[P.transfer.from])} → ${esc(t.people[P.transfer.to])}</div><div class="v">${won(P.transfer.amount)}<small>원</small></div>`
-      : `<div class="k">개인 결제 정산</div><div class="v sm">주고받을 돈 없음</div>`;
+    const FN = r.final;
+    const arrow = (x) => `${esc(t.people[x.from])} → ${esc(t.people[x.to])} ${won(x.amount)}`;
+    const hero = (FN.transfer
+      ? `<div class="k">최종 정산 · ${esc(t.people[FN.transfer.from])} → ${esc(t.people[FN.transfer.to])}</div><div class="v">${won(FN.transfer.amount)}<small>원</small></div>`
+      : `<div class="k">최종 정산</div><div class="v sm">주고받을 돈 없음</div>`)
+      + `<div class="parts"><span>개인 결제</span><b>${P.transfer ? arrow(P.transfer) : '없음'}</b>
+         <span>공금 ${F.left >= 0 ? '남은 돈' : '초과분'}</span><b>${FN.fundTransfer ? arrow(FN.fundTransfer) : '없음'}</b></div>`;
     const pct = F.total ? Math.min(100, (F.spent / F.total) * 100) : 0;
     $('settle-body').innerHTML = `
       <div class="s-head"><h1>${esc(t.name)} <span>총 ${won(r.total)}원</span></h1>
@@ -495,8 +508,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
       <div class="sec">
         <div class="sec-t">공금 <span>${F.left >= 0 ? won(F.left) + '원 남음' : won(-F.left) + '원 초과'}</span></div>
         <div class="bar${F.left < 0 ? ' over' : ''}"><div style="width:${pct}%"></div></div>
-        <div class="note">${won(F.spent)} / ${won(F.total)}원 사용</div>
-        <div class="refund">${[a, b].map((n, p) => `<div><span class="sub">${esc(n)} ${F.refund[p] >= 0 ? '돌려받기' : '더 내기'}</span><b class="${F.refund[p] < 0 ? 'minus' : ''}">${won(Math.abs(F.refund[p]))}원</b></div>`).join('')}</div>
+        <div class="note">${won(F.spent)} / ${won(F.total)}원 사용 · ${esc(t.people[FN.holder])} 보관</div>
       </div>
       ${r.byCat.length ? `<div class="sec cats">${r.byCat.map((c) => { const k = catOf(c.cat); return `
         <div class="r"><span>${k.ico} ${k.name}</span><span>${won(c.amount)}</span></div>`; }).join('')}</div>` : ''}`;

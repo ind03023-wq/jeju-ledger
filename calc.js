@@ -37,16 +37,32 @@
     return { paid, owed: owed.map(Math.round), diff: [net0, -net0], transfer: toTransfer(net0) };
   }
 
+  // Final: personal transfer + the fund holder handing back the other person's share of the fund.
+  function settleFinal(trip, personal, fund) {
+    const holder = trip.fundHolder === 1 ? 1 : 0;
+    const other = 1 - holder;
+    const otherRefund = fund.refund[other];
+    const fundTransfer = otherRefund === 0 ? null
+      : otherRefund > 0 ? { from: holder, to: other, amount: otherRefund }
+      : { from: other, to: holder, amount: -otherRefund };
+    // net0 > 0 means person 0 receives
+    const fundNet0 = holder === 0 ? -otherRefund : otherRefund;
+    return { holder, fundTransfer, transfer: toTransfer(personal.diff[0] + fundNet0) };
+  }
+
   function settle(trip, expenses) {
     const catMap = expenses.reduce((acc, e) => ({ ...acc, [e.cat]: (acc[e.cat] || 0) + e.amount }), {});
     const byCat = Object.entries(catMap)
       .map(([cat, amount]) => ({ cat, amount }))
       .sort((a, b) => b.amount - a.amount);
+    const fund = settleFund(trip, expenses);
+    const personal = settlePersonal(expenses);
     return {
       total: sum(expenses),
       owed: owedBy(expenses).map(Math.round),
-      fund: settleFund(trip, expenses),
-      personal: settlePersonal(expenses),
+      fund,
+      personal,
+      final: settleFinal(trip, personal, fund),
       byCat,
     };
   }
@@ -73,10 +89,12 @@
     const names = trip.people;
     const P = r.personal, F = r.fund;
     const personal = expenses.filter((e) => e.payer !== 'fund');
+    const FN = r.final;
+    const arrow = (t) => `${names[t.from]} → ${names[t.to]} ${won(t.amount)}`;
     const lines = [`🍊 ${trip.name} 정산 (${md(trip.start)}~${md(trip.end)})`];
-    lines.push(P.transfer
-      ? `👉 ${names[P.transfer.from]} → ${names[P.transfer.to]} ${won(P.transfer.amount)}원 보내면 끝!`
-      : '👉 개인 결제는 주고받을 돈 없음');
+    lines.push(FN.transfer ? `👉 최종: ${arrow(FN.transfer)}원` : '👉 최종: 주고받을 돈 없음');
+    lines.push(`개인 결제: ${P.transfer ? arrow(P.transfer) : '없음'}`);
+    lines.push(`공금 ${F.left >= 0 ? '남은 돈' : '초과분'}: ${FN.fundTransfer ? arrow(FN.fundTransfer) : '없음'}`);
 
     if (personal.length) {
       lines.push('', '[각자 결제한 것]');
@@ -94,7 +112,7 @@
     const used = `${won(F.spent)} 사용 · ${F.left >= 0 ? won(F.left) + ' 남음' : won(-F.left) + ' 초과'}`;
     const even = F.refund[0] === F.refund[1] && F.refund[0] >= 0;
     const refund = (p) => `${names[p]} ${won(Math.abs(F.refund[p]))} ${F.refund[p] >= 0 ? '돌려받기' : '더 내기'}`;
-    lines.push('', `[공금 ${won(F.total)}원]`, even ? `${used} → ${won(F.refund[0])}씩 나눠 갖기` : `${used}\n${refund(0)} · ${refund(1)}`);
+    lines.push('', `[공금 ${won(F.total)}원 · ${names[FN.holder]} 보관]`, even ? `${used} → ${won(F.refund[0])}씩` : `${used}\n${refund(0)} · ${refund(1)}`);
     return lines.join('\n');
   }
 

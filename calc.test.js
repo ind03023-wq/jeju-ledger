@@ -79,6 +79,32 @@ test('odd personal split: diff matches transfer exactly', () => {
   assert.deepEqual(r.personal.diff, [r.personal.transfer.amount, -r.personal.transfer.amount]);
 });
 
+test('final: personal transfer combined with fund leftover held by me', () => {
+  const r = settle(trip, sample); // personal 지은→나 49,000, fund leftover 27,000 each, held by 나
+  assert.deepEqual(r.final.fundTransfer, { from: 0, to: 1, amount: 27000 });
+  assert.deepEqual(r.final.transfer, { from: 1, to: 0, amount: 22000 });
+});
+
+test('final: fund held by friend flips the fund direction', () => {
+  const r = settle({ ...trip, fundHolder: 1 }, sample);
+  assert.deepEqual(r.final.fundTransfer, { from: 1, to: 0, amount: 27000 });
+  assert.deepEqual(r.final.transfer, { from: 1, to: 0, amount: 76000 });
+});
+
+test('final: fund overspent, friend owes holder their half', () => {
+  const r = settle(trip, [{ amount: 250000, cat: 'stay', payer: 'fund', share: 'both' }]);
+  assert.deepEqual(r.final.fundTransfer, { from: 1, to: 0, amount: 25000 });
+  assert.deepEqual(r.final.transfer, { from: 1, to: 0, amount: 25000 });
+});
+
+test('final: can net to zero', () => {
+  const r = settle(trip, [
+    { amount: 60000, cat: 'food', payer: 'fund', share: 'both' },
+    { amount: 140000, cat: 'stay', payer: 0, share: 'both' },
+  ]); // personal 지은→나 70,000; leftover 140,000 → 지은 몫 70,000 나→지은
+  assert.equal(r.final.transfer, null);
+});
+
 const label = (e) => e.memo || e.cat;
 const t2 = { ...trip, name: '제주 여행' };
 
@@ -92,19 +118,21 @@ test('share text: headline, who paid what, per-person burden, fund', () => {
     { amount: 122000, cat: 'food', memo: '', payer: 'fund', share: 'both' },
   ];
   const text = summaryText(t2, settle(t2, ex), ex, label);
-  assert.match(text, /👉 지은 → 나 22,000원 보내면 끝!/);
+  assert.match(text, /👉 최종: 나 → 지은 17,000원/);
+  assert.match(text, /개인 결제: 지은 → 나 22,000/);
+  assert.match(text, /공금 남은 돈: 나 → 지은 39,000/);
   assert.match(text, /나: 항공 186,000 \+ 렌트카 120,000 = 306,000/);
   assert.match(text, /지은: 숙소 240,000 \+ 고기국수 22,000 \+ 기념품 18,000 = 280,000/);
   assert.match(text, /\[1인 부담\]\n나 284,000 · 지은 302,000/);
   assert.match(text, /\(지은만 쓴 것: 기념품 18,000\)/);
-  assert.match(text, /\[공금 200,000원\]\n122,000 사용 · 78,000 남음 → 39,000씩 나눠 갖기/);
+  assert.match(text, /\[공금 200,000원 · 나 보관\]\n122,000 사용 · 78,000 남음 → 39,000씩/);
   assert.doesNotMatch(text, /내 몫|더 냈|덜 냈/);
 });
 
 test('share text: no transfer, uneven fund refunds', () => {
   const ex = [{ amount: 150000, cat: 'shop', memo: '', payer: 'fund', share: 0 }];
   const text = summaryText(t2, settle(t2, ex), ex, label);
-  assert.match(text, /👉 개인 결제는 주고받을 돈 없음/);
+  assert.match(text, /👉 최종: 나 → 지은 100,000원/);
   assert.match(text, /나 50,000 더 내기 · 지은 100,000 돌려받기/);
   assert.doesNotMatch(text, /\[각자 결제한 것\]/);
 });
