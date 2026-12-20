@@ -160,12 +160,15 @@
 
   /* ---------- trip setup ---------- */
   let editingTrip = false;
+  let setupTouched = false;
+  ['input', 'click'].forEach((ev) => $('v-setup').addEventListener(ev, (e) => { if (ev === 'input' || e.target.closest('.step button')) setupTouched = true; }));
   const setupPeople = peopleEditor('setup-people', {
     min: () => (editingTrip ? Store.minPeople(book().expenses) : 2),
     onChange: () => renderHolder(Number($('f-holder').value) || 0),
   });
   function openSetup(editing) {
     editingTrip = editing;
+    setupTouched = false;
     const t = editing ? book().trip : null;
     const today = isoLocal(new Date());
     $('setup-title').textContent = editing ? '여행 정보 수정' : '여행 추가';
@@ -391,10 +394,15 @@
     draft = draftInit(); toast('삭제했어요'); show(listView());
   });
   $('edit-cancel').addEventListener('click', () => { draft = draftInit(); show(listView()); });
-  $('in-back').addEventListener('click', () => {
-    if (parseNum(draft.amount) && !confirm('입력하던 결제가 저장되지 않았어요. 그냥 나갈까요?')) return;
-    show('split');
-  });
+  function mayLeaveInput() {
+    const saved = draft.id && book().expenses.find((e) => e.id === draft.id);
+    const changed = saved
+      ? ['date', 'cat', 'payer'].some((k) => draft[k] !== saved[k]) || parseNum(draft.amount) !== saved.amount ||
+        draft.memo.trim() !== (saved.memo || '') || String(draft.share) !== String(saved.share)
+      : parseNum(draft.amount) > 0;
+    return !changed || confirm('입력하던 결제가 저장되지 않았어요. 그냥 나갈까요?');
+  }
+  $('in-back').addEventListener('click', () => { if (mayLeaveInput()) show('split'); });
 
   /* ---------- list ---------- */
   function tagHtml(e) {
@@ -608,6 +616,29 @@
     if (!confirm(question)) return;
     if (!save(all ? { ...(state.account ? { account: state.account } : {}), ...b.state } : { ...state, trips: [...state.trips, b.entry] })) return;
     cur = null; draft = null; toast('복원했어요'); show('home');
+  });
+
+  /* ---------- swipe back ---------- */
+  const leaveTrip = () => { cur = null; draft = null; show('trips'); };
+  function goBack() {
+    if (view === 'trips' || view === 'splits') { show('home'); return; }
+    if (view === 'split') { $('split-back').click(); return; }
+    if (view === 'account' || view === 'backup') { $(`${view}-back`).click(); return; }
+    if (view === 'setup') {
+      if (!setupTouched || confirm('입력한 내용을 저장하지 않고 나갈까요?')) $('setup-cancel').click();
+      return;
+    }
+    if (view === 'input') {
+      if (!mayLeaveInput()) return;
+      if (draft.id) $('edit-cancel').click(); else if (isSplit()) show('split'); else leaveTrip();
+      return;
+    }
+    if (view === 'settle' && isSplit()) { show('split'); return; }
+    if (view === 'list' && listDay !== null) { $('list-back').click(); return; }
+    leaveTrip();
+  }
+  SwipeBack.attach(document.querySelector('.app'), {
+    target: () => document.querySelector('.view.on'), canGoBack: () => view !== 'home', onBack: goBack,
   });
 
   document.addEventListener('visibilitychange', () => {
