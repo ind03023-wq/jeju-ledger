@@ -214,7 +214,7 @@
     if (d.r.hasFund) y = drawFund(ctx, d, y);
     if (d.cats.length) y = drawCats(ctx, d.cats, y);
     if (d.items.length) y = drawItems(ctx, d.items, y);
-    text(ctx, '가계부', W / 2, y + 14, { size: 10, color: C.sub, align: 'center' });
+    text(ctx, '모임 가계부', W / 2, y + 14, { size: 10, color: C.sub, align: 'center' });
     return y + 26;
   }
 

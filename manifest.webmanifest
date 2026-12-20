@@ -1,6 +1,6 @@
 {
-  "name": "가계부",
-  "short_name": "가계부",
+  "name": "모임 가계부",
+  "short_name": "모임 가계부",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
