@@ -117,3 +117,12 @@ test('backup carries the account, and bad account values are rejected', () => {
   assert.deepEqual(S.parseBackup(JSON.stringify(state)), { kind: 'all', state });
   assert.equal(S.parseBackup(JSON.stringify({ ...state, account: { a: 1 } })), null);
 });
+
+test('only a completely untouched split counts as blank', () => {
+  const fresh = { id: 's', name: S.DEFAULT_SPLIT_NAME, date: '2026-12-19', people: ['나', '2번'], items: [], created: 1 };
+  assert.equal(S.isBlankSplit(fresh), true);
+  assert.equal(S.isBlankSplit({ ...fresh, people: ['나', '2번', '3번'] }), false);
+  assert.equal(S.isBlankSplit({ ...fresh, people: ['나', '희지'] }), false);
+  assert.equal(S.isBlankSplit({ ...fresh, name: '저녁' }), false);
+  assert.equal(S.isBlankSplit({ ...fresh, items: split.items }), false);
+});

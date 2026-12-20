@@ -7,7 +7,7 @@
     { id: 'shop', name: '쇼핑', ico: '🛍️' }, { id: 'etc', name: '기타', ico: '📌' },
   ];
   const DEFAULT_FUND = 100000;
-  const DEFAULT_SPLIT_NAME = '약속';
+  const { DEFAULT_SPLIT_NAME } = Store;
   const MAX_PAYER_CHIPS = 5;      // more than this and the payer becomes a dropdown
   const WIDE_AMOUNT = 1000000;    // amounts from here need a smaller font in the four-column table
   const catOf = (id) => CATS.find((c) => c.id === id) || CATS[CATS.length - 1];
@@ -111,16 +111,19 @@
   }
   function renderSplits() {
     const sorted = [...state.splits].sort((a, b) => b.created - a.created);
-    $('splits-list').innerHTML = sorted.map((s) => bookRow(s.id, s.name, `${md(s.date)} · ${peopleLabel(s.people)}`, sumOf(s.items))).join('')
+    $('splits-list').innerHTML = sorted.map((s) => `<div class="row" data-id="${esc(s.id)}">${bookRow(s.id, s.name, `${md(s.date)} · ${peopleLabel(s.people)}`, sumOf(s.items))}<button class="del" aria-label="${esc(s.name)} 삭제">삭제</button></div>`).join('')
       || '<div class="empty-st">인원수랑 금액만 넣으면 바로 나눠져요</div>';
+    $('splits-hint').classList.toggle('hide', !sorted.length);
   }
+  // Rows open for editing; 삭제 removes without opening.
   $('splits-list').addEventListener('click', (e) => {
-    const id = e.target.closest('.item')?.dataset.id; if (!id) return;
-    cur = { kind: 'split', id }; show('split');
+    const id = e.target.closest('.row')?.dataset.id; if (!id) return;
+    cur = { kind: 'split', id };
+    if (e.target.closest('.del')) deleteSplit(); else show('split');
   });
 
   /* ---------- people editor (headcount + optional names) ---------- */
-  function peopleEditor(id, { min, onChange }) {
+  function peopleEditor(id, { min, onChange, onType = onChange }) {
     const root = $(id);
     const [minus, plus] = root.querySelectorAll('.step button');
     const grid = root.querySelector('.names');
@@ -138,6 +141,7 @@
       render(names.slice(0, -1)); onChange();
     });
     plus.addEventListener('click', () => { render([...values(), '']); onChange(); });
+    grid.addEventListener('input', onType);
     grid.addEventListener('change', onChange);
     return { render, names: () => Store.fillNames(values()) };
   }
@@ -194,10 +198,14 @@
   });
 
   /* ---------- quick split ---------- */
-  const splitPeople = peopleEditor('split-people', { min: () => Store.minPeople(book().expenses), onChange: savePeople });
-  function savePeople() {
+  const splitPeople = peopleEditor('split-people', { min: () => Store.minPeople(book().expenses), onChange: savePeople, onType: () => savePeople(null, true) });
+  const splitOpen = () => !!cur && isSplit();
+  // Saved on every keystroke: iOS does not fire "change" before a tap on 뒤로.
+  function savePeople(e, typing = false) {
+    if (!splitOpen()) return;
     const people = splitPeople.names();
-    if (hasDuplicate(people)) { toast('같은 이름이 있어요'); splitPeople.render(entry().people); return; }
+    if (hasDuplicate(people)) {
+      if (typing) return; toast('같은 이름이 있어요'); splitPeople.render(entry().people); return; }
     if (update({ people })) renderSplitItems();
   }
   function renderSplit() {
@@ -220,18 +228,23 @@
     if (!save({ ...state, splits: [...state.splits, fresh] })) return;
     cur = { kind: 'split', id }; show('split');
   });
-  $('split-name').addEventListener('change', (e) => update({ name: e.target.value.trim() || DEFAULT_SPLIT_NAME }));
+  $('split-name').addEventListener('input', (e) => { if (splitOpen()) update({ name: e.target.value.trim() || DEFAULT_SPLIT_NAME }); });
   $('split-back').addEventListener('click', () => {
-    const s = entry();
-    const untouched = !s.items.length && s.name === DEFAULT_SPLIT_NAME && s.people.every((n, i) => n === Store.defaultName(i));
-    if (untouched) removeEntry();
+    if (Store.isBlankSplit(entry())) removeEntry();
     cur = null; show('splits');
   });
-  $('split-delete').addEventListener('click', () => {
-    if (entry().items.length && !confirm('이 정산을 삭제할까요?')) return;
+  $('split-save').addEventListener('click', () => {
+    if (Store.isBlankSplit(entry())) { toast('저장할 내용이 없어요'); return; }
+    if (!update({})) return;
+    cur = null; toast('저장했어요'); show('splits');
+  });
+  function deleteSplit() {
+    const s = entry();
+    if (!Store.isBlankSplit(s) && !confirm(`'${s.name}' 정산을 삭제할까요? 되돌릴 수 없어요.`)) return;
     if (!removeEntry()) return;
     cur = null; toast('삭제했어요'); show('splits');
-  });
+  }
+  $('split-delete').addEventListener('click', deleteSplit);
   $('split-pay').addEventListener('click', () => { draft = draftInit(); show('input'); });
   $('split-settle').addEventListener('click', () => {
     if (!entry().items.length) { toast('결제한 것부터 추가해주세요'); return; }
@@ -367,7 +380,10 @@
     draft = draftInit(); toast('삭제했어요'); show(listView());
   });
   $('edit-cancel').addEventListener('click', () => { draft = draftInit(); show(listView()); });
-  $('in-back').addEventListener('click', () => show('split'));
+  $('in-back').addEventListener('click', () => {
+    if (parseNum(draft.amount) && !confirm('입력하던 결제가 저장되지 않았어요. 그냥 나갈까요?')) return;
+    show('split');
+  });
 
   /* ---------- list ---------- */
   function tagHtml(e) {
@@ -537,6 +553,7 @@
   }
   $('go-account').addEventListener('click', () => openAccount('home'));
   $('more-account').addEventListener('click', () => openAccount('more'));
+  $('f-account').addEventListener('input', (e) => save({ ...state, account: e.target.value.trim() }));
   $('account-back').addEventListener('click', () => show(accountFrom));
   $('account-skip').addEventListener('click', () => { show('settle'); shareText(); });
   $('account-save').addEventListener('click', () => {

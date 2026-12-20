@@ -8,6 +8,7 @@
   const KEY_V1 = 'jeju-ledger-v1';
   const MIN_PEOPLE = 2;
   const MAX_PEOPLE = 10;
+  const DEFAULT_SPLIT_NAME = '약속';
 
   const empty = () => ({ v: 2, trips: [], splits: [] });
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -81,6 +82,10 @@
   const defaultName = (i) => (i === 0 ? '나' : `${i + 1}번`);
   const fillNames = (names) => names.map((n, i) => n.trim() || defaultName(i));
 
+  // A split opened by "새 정산" and left without changing anything.
+  const isBlankSplit = (s) => !s.items.length && s.name === DEFAULT_SPLIT_NAME &&
+    s.people.length === MIN_PEOPLE && s.people.every((n, i) => n === defaultName(i));
+
   function toShare(picked, count) {
     if (picked.length === count) return 'both';
     return picked.length === 1 ? picked[0] : [...picked].sort((a, b) => a - b);
@@ -95,5 +100,5 @@
     return Math.max(MIN_PEOPLE, ...used.map((p) => p + 1));
   }
 
-  return { KEY, KEY_V1, MAX_PEOPLE, load, save, newId, parseBackup, defaultName, fillNames, toShare, fromShare, tidyShare, minPeople };
+  return { KEY, KEY_V1, MAX_PEOPLE, DEFAULT_SPLIT_NAME, isBlankSplit, load, save, newId, parseBackup, defaultName, fillNames, toShare, fromShare, tidyShare, minPeople };
 });
