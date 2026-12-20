@@ -1,6 +1,6 @@
 {
-  "name": "제주 가계부",
-  "short_name": "제주가계부",
+  "name": "가계부",
+  "short_name": "가계부",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

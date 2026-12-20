@@ -1,14 +1,16 @@
-const CACHE = 'jeju-ledger-v10';
-const ASSETS = ['./', './calc.js', './share-image.js', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png'];
+const CACHE = 'jeju-ledger-v11';
+const ASSETS = ['./', './js/calc.js?v=11', './js/store.js?v=11', './js/share-image.js?v=11', './js/app.js?v=11', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png'];
 const NETWORK_TIMEOUT_MS = 2500;
 
 // Safari refuses redirected responses for navigations, so store a clean copy.
+// A bad response fails the install, so the previous complete cache stays in use.
+const mustBeOk = (res) => { if (!res.ok) throw new Error(`${res.status} ${res.url}`); return res; };
 const clean = (res) => (res.redirected ? res.blob().then((b) => new Response(b, { headers: res.headers })) : res);
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => Promise.all(ASSETS.map((url) => fetch(url, { cache: 'reload' }).then(clean).then((res) => c.put(url, res)))))
+      .then((c) => Promise.all(ASSETS.map((url) => fetch(url, { cache: 'reload' }).then(mustBeOk).then(clean).then((res) => c.put(url, res)))))
       .then(() => self.skipWaiting())
   );
 });
@@ -21,19 +23,12 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Network first (so updates arrive when online), cache fallback (so it works offline or on weak signal).
+// Network first (updates arrive when online), cache fallback (offline or weak signal).
+// Only install writes the cache, so the page and its scripts always change together.
 function fromNetwork(request) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('timeout')), NETWORK_TIMEOUT_MS);
-    fetch(request).then(clean).then((res) => {
-      clearTimeout(timer);
-      if (res.ok) {
-        const key = request.mode === 'navigate' ? './' : request;
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(key, copy));
-      }
-      resolve(res);
-    }, (err) => { clearTimeout(timer); reject(err); });
+    fetch(request).then(clean).then(resolve, reject).finally(() => clearTimeout(timer));
   });
 }
 
@@ -42,7 +37,7 @@ self.addEventListener('fetch', (e) => {
   const isPage = e.request.mode === 'navigate';
   e.respondWith(
     fromNetwork(e.request).catch(() =>
-      caches.match(isPage ? './' : e.request, { ignoreSearch: true }).then((hit) => hit || Response.error())
+      caches.match(isPage ? './' : e.request, { ignoreSearch: isPage }).then((hit) => hit || fetch(e.request))
     )
   );
 });

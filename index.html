@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="제주가계부">
+<meta name="apple-mobile-web-app-title" content="가계부">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>제주 가계부</title>
+<title>가계부</title>
 <style>
 :root{
   --bg:#ffffff;--card:#ffffff;--soft:#f3f4f6;--line:rgba(15,23,42,.10);
@@ -157,46 +157,130 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 .tabs svg{width:24px;height:24px}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-80px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;transition:transform .25s;z-index:9}
 .toast.on{transform:translate(-50%,0)}
+.tag.p2{background:var(--accent-soft);color:var(--accent-text)}
+.tag.p3{background:var(--soft);color:var(--sub)}
+.chip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg.c4{grid-template-columns:repeat(4,1fr)}.seg.c5{grid-template-columns:repeat(5,1fr)}
+.seg.c4 .chip,.seg.c5 .chip{font-size:13px;padding:8px 3px}
+.lbl.flex{display:flex;justify-content:space-between;align-items:center}
+.lbl b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.payer-sel{appearance:none;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-text);font:inherit;font-size:16px;font-weight:600;border-radius:12px;padding:6px 14px;max-width:60%}
+.cards{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);border-radius:20px;padding:26px 18px}
+.card:active{background:var(--soft)}
+.card .e{font-size:34px;line-height:1}
+.card .t{flex:1;min-width:0}
+.card .n{font-size:20px;font-weight:700;letter-spacing:-.4px}
+.card .m{font-size:13px;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card i{font-style:normal;font-size:22px;color:var(--muted)}
+.foot{margin-top:auto;text-align:center}
+.foot button{font-size:14px;color:var(--sub);padding:12px 16px}
+.book .n{font-size:16px;font-weight:600}
+.back .txt{font-size:14px;line-height:1;padding:8px 4px;color:var(--danger)}
+.back input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:none;font-size:20px;font-weight:700;padding:4px 2px;outline:none}
+.people{margin-bottom:12px}
+.step{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600}
+.step small{font-size:12px;font-weight:400;color:var(--sub);margin-left:4px}
+.step div{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:36px;border-radius:12px;background:var(--soft);font-size:20px;line-height:1}
+.step button:disabled{color:var(--muted);opacity:.5}
+.step b{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.names{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.names input{width:100%;min-width:0;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-align:center;font-size:16px;padding:0 2px;outline:none}
+.names input:focus{border-color:var(--accent)}
+.names input::placeholder{color:var(--sub)}
+.addrow{width:100%;height:46px;border:1px dashed var(--muted);border-radius:14px;font-size:15px;color:var(--sub);margin-top:8px;flex:none}
+#settle-body{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto}
+#settle-body>*{flex:none}
+#settle-body>.fill{flex:0 1 auto;min-height:90px;margin-top:6px}
+.s-head .b{font-size:26px;line-height:1;padding:2px 8px 4px 0;color:var(--accent);flex:none}
+.s-head h1{flex:1}
+.sends{margin-top:6px;display:grid;gap:3px 18px;font-variant-numeric:tabular-nums}
+.sends.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sends div{display:flex;justify-content:space-between;gap:6px;font-size:19px;font-weight:700}
+.sends.two div{font-size:13px}
+.sends span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.per{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed}
+.per th{font-size:11px;font-weight:500;color:var(--sub);text-align:right;padding:0 0 3px}
+.per td{text-align:right;padding:3px 0;white-space:nowrap}
+.per th:first-child,.per td:first-child{text-align:left;width:19%;overflow:hidden;text-overflow:ellipsis}
+.per td:last-child{font-weight:700}
+.per.tight td{padding:1px 0;font-size:12px}
+.per.four td{font-size:12px}.per.four th:first-child,.per.four td:first-child{width:13%}
+.per.four.wide td{font-size:11px;letter-spacing:-.3px}
+.plus{color:var(--fund)}.minus{color:var(--danger)}
 .hide{display:none!important}
 </style>
 </head>
 <body>
 <div class="app">
 
+  <section class="view" id="v-home">
+    <h1>가계부</h1>
+    <div class="cards">
+      <button class="card" id="go-trips"><span class="e">✈️</span><span class="t"><div class="n">여행 가계부</div><div class="m" id="home-trips"></div></span><i>›</i></button>
+      <button class="card" id="go-splits"><span class="e">🧾</span><span class="t"><div class="n">일반 정산</div><div class="m" id="home-splits"></div></span><i>›</i></button>
+    </div>
+    <div class="foot"><button id="go-backup">백업 · 복원</button></div>
+  </section>
+
+  <section class="view" id="v-trips">
+    <div class="back"><button data-go="home" aria-label="메인으로">‹</button><h1>여행 가계부</h1></div>
+    <div class="list fill" id="trips-list"></div>
+    <button class="primary" id="trip-add">여행 추가</button>
+  </section>
+
+  <section class="view" id="v-splits">
+    <div class="back"><button data-go="home" aria-label="메인으로">‹</button><h1>일반 정산</h1></div>
+    <div class="list fill" id="splits-list"></div>
+    <button class="primary" id="split-add">새 정산</button>
+  </section>
+
+  <section class="view" id="v-split">
+    <div class="back"><button id="split-back" aria-label="뒤로">‹</button><input id="split-name" aria-label="약속 이름" placeholder="약속 이름" maxlength="20"><button class="txt" id="split-delete">삭제</button></div>
+    <div class="people" id="split-people">
+      <div class="step"><span>인원 <small>이름은 안 넣어도 돼요</small></span><div><button data-d="-1" aria-label="인원 줄이기">−</button><b></b><button data-d="1" aria-label="인원 늘리기">+</button></div></div>
+      <div class="names"></div>
+    </div>
+    <div class="list fill" id="split-items"></div>
+    <button class="addrow" id="split-pay">+ 결제 추가</button>
+    <button class="primary" id="split-settle" style="margin-top:auto">정산 보기</button>
+  </section>
+
   <section class="view" id="v-setup">
-    <h1 id="setup-title">제주 여행 시작</h1>
-    <div class="field"><label for="f-name">여행 이름</label><input id="f-name" value="제주 여행"></div>
+    <h1 id="setup-title"></h1>
+    <div class="field"><label for="f-name">여행 이름</label><input id="f-name" placeholder="예: 부산 여행" maxlength="20"></div>
     <div class="row2">
       <div class="field"><label for="f-start">출발</label><input id="f-start" type="date"></div>
       <div class="field"><label for="f-end">도착</label><input id="f-end" type="date"></div>
     </div>
-    <div class="row2">
-      <div class="field"><label for="f-p0">나</label><input id="f-p0" value="나"></div>
-      <div class="field"><label for="f-p1">같이 가는 사람</label><input id="f-p1" placeholder="이름"></div>
+    <div class="people" id="setup-people">
+      <div class="step"><span>인원 <small>이름은 안 넣어도 돼요</small></span><div><button data-d="-1" aria-label="인원 줄이기">−</button><b></b><button data-d="1" aria-label="인원 늘리기">+</button></div></div>
+      <div class="names"></div>
     </div>
     <div class="row2">
-      <div class="field"><label for="f-fund">공금 (1인당)</label><input id="f-fund" inputmode="numeric" value="100,000"></div>
+      <div class="field"><label for="f-fund">공금 (1인당, 없으면 0)</label><input id="f-fund" inputmode="numeric"></div>
       <div class="field"><label for="f-holder">공금 보관</label><select id="f-holder"></select></div>
     </div>
     <p class="err hide" id="setup-err"></p>
-    <button class="primary" id="setup-save">여행 시작</button>
-    <button class="ghost hide" id="setup-cancel">취소</button>
-    <button class="ghost" id="setup-restore">백업에서 복원</button>
+    <button class="primary" id="setup-save"></button>
+    <button class="ghost" id="setup-cancel">취소</button>
   </section>
 
   <section class="view" id="v-input">
     <div class="editbar" id="editbar"><span>내역 수정 중</span><span><button class="danger" id="in-delete">삭제</button><button id="edit-cancel">취소</button></span></div>
     <div class="top">
-      <label class="pill"><select id="in-date" aria-label="날짜"></select></label>
+      <span class="back hide" id="in-split" style="margin:0"><button id="in-back" aria-label="뒤로">‹</button><h1>결제 추가</h1></span>
+      <label class="pill" id="in-date-pill"><select id="in-date" aria-label="날짜"></select></label>
       <span class="pill fund" id="in-fund"></span>
     </div>
     <div class="amount empty" id="in-amount">0<small>원</small></div>
     <input class="memo" id="in-memo" placeholder="메모 (선택)" maxlength="40">
-    <div class="lbl">카테고리</div>
-    <div class="chips" id="in-cat"></div>
-    <div class="lbl">누가 냈어?</div>
+    <div id="in-cat-box"><div class="lbl">카테고리</div>
+    <div class="chips" id="in-cat"></div></div>
+    <div class="lbl flex"><span>누가 냈어?</span><select class="payer-sel hide" id="in-payer-sel" aria-label="누가 냈어?"></select></div>
     <div class="seg" id="in-payer"></div>
-    <div class="lbl">개인 부담</div>
+    <div class="lbl flex"><span id="in-share-lbl">개인 부담</span><b id="in-each"></b></div>
     <div class="seg" id="in-share"></div>
     <div class="pad" id="pad"></div>
     <button class="primary" id="in-save">저장</button>
@@ -222,17 +306,20 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 
   <section class="view" id="v-more">
     <h1>설정</h1>
-    <div class="day"><span>백업</span></div>
-    <div class="menu" style="margin-top:0">
-      <button id="bk-copy">백업 복사</button>
-      <button id="bk-open">백업에서 복원</button>
-    </div>
-    <p class="note" style="margin:8px 4px 0">아이폰이 오래 안 쓴 웹앱 데이터를 지울 수 있어요. 가끔 백업을 복사해서 메모앱에 붙여두세요.</p>
-    <div class="day"><span>여행</span></div>
     <div class="menu" style="margin-top:0">
       <button id="trip-edit">여행 정보 수정</button>
-      <button class="danger" id="trip-reset">전체 초기화</button>
+      <button id="more-backup">백업 · 복원</button>
+      <button class="danger" id="trip-delete">이 여행 삭제</button>
     </div>
+  </section>
+
+  <section class="view" id="v-backup">
+    <div class="back"><button id="backup-back" aria-label="뒤로">‹</button><h1>백업 · 복원</h1></div>
+    <div class="menu" style="margin-top:0">
+      <button id="bk-copy">전체 백업 복사</button>
+      <button id="bk-open">백업에서 복원</button>
+    </div>
+    <p class="note" style="margin:8px 4px 0">여행과 일반 정산이 모두 들어가요. 아이폰이 오래 안 쓴 웹앱 데이터를 지울 수 있으니, 가끔 복사해서 메모앱에 붙여두세요.</p>
     <div class="hide" id="bk-area">
       <textarea id="bk-text" placeholder="복사해둔 백업 텍스트를 붙여넣기"></textarea>
       <p class="err hide" id="bk-err"></p>
@@ -243,6 +330,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 </div>
 
 <nav class="tabs" id="tabs"><div>
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>메인</button>
   <button data-tab="input" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>입력</button>
   <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>내역</button>
   <button data-tab="settle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>정산</button>
@@ -250,375 +338,15 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
 </div></nav>
 <div class="toast" id="toast"></div>
 
-<script src="calc.js"></script>
-<script src="share-image.js"></script>
 <script>
-(() => {
-  const KEY = 'jeju-ledger-v1';
-  const CATS = [
-    { id: 'flight', name: '항공', ico: '✈️' },
-    { id: 'stay', name: '숙소', ico: '🏨' }, { id: 'car', name: '렌트카', ico: '🚗' },
-    { id: 'gas', name: '주유', ico: '⛽' }, { id: 'food', name: '식비', ico: '🍚' },
-    { id: 'cafe', name: '카페', ico: '☕' }, { id: 'ticket', name: '입장료', ico: '🎫' },
-    { id: 'shop', name: '쇼핑', ico: '🛍️' }, { id: 'etc', name: '기타', ico: '📌' },
-  ];
-  const catOf = (id) => CATS.find((c) => c.id === id) || CATS[CATS.length - 1];
-  const $ = (id) => document.getElementById(id);
-  const won = (n) => Math.round(n).toLocaleString('ko-KR');
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const pad2 = (n) => String(n).padStart(2, '0');
-  const isoLocal = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-  const addDays = (iso, n) => isoLocal(new Date(Date.parse(iso + 'T12:00:00') + n * 86400000));
-  const WD = ['일', '월', '화', '수', '목', '금', '토'];
-  const fmtDate = (iso) => { const d = new Date(iso + 'T12:00:00'); return `${d.getMonth() + 1}/${d.getDate()} (${WD[d.getDay()]})`; };
-
-  const load = () => {
-    try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }
-    catch (e) { return null; }
-  };
-  let state = load() || { trip: null, expenses: [] };
-  const save = (next) => {
-    try { localStorage.setItem(KEY, JSON.stringify(next)); }
-    catch (e) { toast('저장 실패 — 저장 공간을 확인하고 백업을 복사해두세요'); return false; }
-    state = next;
-    return true;
-  };
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-
-  const draftInit = () => ({ id: null, amount: '', memo: '', cat: 'food', payer: 'fund', share: 'both', date: defaultDate(), madeOn: isoLocal(new Date()) });
-  let draft = null;
-  let tab = 'input';
-
-  function tripDays() {
-    const t = state.trip; const out = [];
-    const n = Calc.dayIndex(t.start, t.end);
-    for (let i = 0; i < Math.max(n, 1); i++) out.push(addDays(t.start, i));
-    return out;
-  }
-  function defaultDate() {
-    const today = isoLocal(new Date());
-    if (!state.trip) return today;
-    if (today < state.trip.start) return state.trip.start;
-    if (today > state.trip.end) return state.trip.end;
-    return today;
-  }
-  function personName(p) { return p === 'fund' ? '공금' : state.trip.people[p]; }
-
-  let toastTimer;
-  function toast(msg) {
-    const el = $('toast'); el.textContent = msg; el.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 1600);
-  }
-
-  function show(name) {
-    tab = name;
-    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + name));
-    $('tabs').classList.toggle('hide', name === 'setup');
-    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
-    if (name === 'input') renderInput();
-    if (name === 'list') renderList();
-    if (name === 'settle') renderSettle();
-    window.scrollTo(0, 0);
-  }
-
-  /* ---------- setup ---------- */
-  function openSetup(editing) {
-    const t = state.trip;
-    const today = isoLocal(new Date());
-    $('setup-title').textContent = editing ? '여행 정보 수정' : '제주 여행 시작';
-    $('setup-save').textContent = editing ? '저장' : '여행 시작';
-    $('setup-cancel').classList.toggle('hide', !editing);
-    $('setup-restore').classList.toggle('hide', editing);
-    $('bk-area').classList.add('hide');
-    $('f-name').value = t ? t.name : '제주 여행';
-    $('f-start').value = t ? t.start : today;
-    $('f-end').value = t ? t.end : addDays(today, 2);
-    $('f-p0').value = t ? t.people[0] : '나';
-    $('f-p1').value = t ? t.people[1] : '';
-    $('f-fund').value = won(t ? t.fundPerPerson : 100000);
-    renderHolder(t && t.fundHolder === 1 ? 1 : 0);
-    $('setup-err').classList.add('hide');
-    show('setup');
-  }
-  function renderHolder(selected) {
-    const names = [$('f-p0').value.trim() || '나', $('f-p1').value.trim() || '같이 가는 사람'];
-    $('f-holder').innerHTML = names.map((n, i) => `<option value="${i}"${i === selected ? ' selected' : ''}>${esc(n)}</option>`).join('');
-  }
-  ['f-p0', 'f-p1'].forEach((id) => $(id).addEventListener('input', () => renderHolder(Number($('f-holder').value) || 0)));
-  const parseNum = (s) => Number(String(s).replace(/[^0-9]/g, '')) || 0;
-  $('f-fund').addEventListener('input', (e) => { const n = parseNum(e.target.value); e.target.value = n ? won(n) : ''; });
-  $('setup-save').addEventListener('click', () => {
-    const name = $('f-name').value.trim() || '제주 여행';
-    const start = $('f-start').value, end = $('f-end').value;
-    const p0 = $('f-p0').value.trim(), p1 = $('f-p1').value.trim();
-    const fund = parseNum($('f-fund').value);
-    const err = !start || !end ? '날짜를 입력해주세요' : end < start ? '도착일이 출발일보다 빨라요' :
-      !p0 || !p1 ? '두 사람 이름을 입력해주세요' : p0 === p1 ? '두 이름이 같아요' : null;
-    if (err) { $('setup-err').textContent = err; $('setup-err').classList.remove('hide'); return; }
-    if (!save({ ...state, trip: { name, start, end, people: [p0, p1], fundPerPerson: fund, fundHolder: Number($('f-holder').value) === 1 ? 1 : 0 } })) return;
-    draft = draftInit();
-    show('input');
-  });
-  $('setup-cancel').addEventListener('click', () => show('more'));
-
-  /* ---------- input ---------- */
-  function chipHtml(items, current) {
-    return items.map((it) => `<button class="chip${String(it.v) === String(current) ? ' on' : ''}" data-v="${it.v}">${it.label}</button>`).join('');
-  }
-  function renderInput() {
-    const r = Calc.settle(state.trip, state.expenses);
-    $('in-fund').textContent = r.fund.left >= 0 ? `공금 ${won(r.fund.left)}원 남음` : `공금 ${won(-r.fund.left)}원 초과`;
-    const opt = (v, label) => `<option value="${v}"${v === draft.date ? ' selected' : ''}>${label}</option>`;
-    const days = tripDays();
-    const stray = draft.date !== 'pre' && !days.includes(draft.date) ? opt(draft.date, `여행 기간 밖 · ${fmtDate(draft.date)}`) : '';
-    $('in-date').innerHTML = opt('pre', '여행 전 · 미리 결제') + days.map((d, i) => opt(d, `${i + 1}일차 · ${fmtDate(d)}`)).join('') + stray;
-    const amt = parseNum(draft.amount);
-    $('in-amount').innerHTML = `${amt ? won(amt) : '0'}<small>원</small>`;
-    $('in-amount').classList.toggle('empty', !amt);
-    $('in-memo').value = draft.memo;
-    $('in-cat').innerHTML = chipHtml(CATS.map((c) => ({ v: c.id, label: `${c.ico} ${c.name}` })), draft.cat);
-    const [a, b] = state.trip.people;
-    $('in-payer').innerHTML = chipHtml([{ v: 'fund', label: '💰 공금' }, { v: 0, label: esc(a) }, { v: 1, label: esc(b) }], draft.payer);
-    $('in-share').innerHTML = chipHtml([{ v: 'both', label: '같이 (반반)' }, { v: 0, label: esc(a) + '만' }, { v: 1, label: esc(b) + '만' }], draft.share);
-    const editing = !!draft.id;
-    $('editbar').classList.toggle('on', editing);
-    $('in-save').textContent = editing ? '수정 저장' : '저장';
-  }
-  const asPerson = (v) => (v === 'fund' || v === 'both' ? v : Number(v));
-  function bindChips(id, key, map) {
-    $(id).addEventListener('click', (e) => {
-      const btn = e.target.closest('.chip'); if (!btn) return;
-      draft = { ...draft, [key]: map(btn.dataset.v) };
-      renderInput();
-    });
-  }
-  bindChips('in-cat', 'cat', (v) => v);
-  bindChips('in-payer', 'payer', asPerson);
-  bindChips('in-share', 'share', asPerson);
-  $('in-date').addEventListener('change', (e) => { draft = { ...draft, date: e.target.value }; });
-  $('in-memo').addEventListener('input', (e) => { draft = { ...draft, memo: e.target.value }; });
-
-  $('pad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫']
-    .map((k) => `<button data-k="${k}" aria-label="${k === '⌫' ? '지우기' : k}">${k}</button>`).join('');
-  $('pad').addEventListener('click', (e) => {
-    const k = e.target.closest('button')?.dataset.k; if (!k) return;
-    const cur = draft.amount;
-    const next = k === '⌫' ? cur.slice(0, -1) : (cur + k).replace(/^0+/, '');
-    if (next.length > 9) return;
-    draft = { ...draft, amount: next };
-    renderInput();
-  });
-  let holdTimer;
-  $('pad').addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button')?.dataset.k !== '⌫') return;
-    holdTimer = setTimeout(() => { draft = { ...draft, amount: '' }; renderInput(); }, 500);
-  });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('pad').addEventListener(ev, () => clearTimeout(holdTimer)));
-
-  $('in-save').addEventListener('click', () => {
-    const amount = parseNum(draft.amount);
-    if (!amount) { toast('금액을 입력해주세요'); return; }
-    const entry = { id: draft.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      date: draft.date, amount, cat: draft.cat, memo: draft.memo.trim(), payer: draft.payer, share: draft.share,
-      created: draft.created || Date.now() };
-    const expenses = draft.id ? state.expenses.map((e) => (e.id === draft.id ? entry : e)) : [...state.expenses, entry];
-    if (!save({ ...state, expenses })) return;
-    const wasEdit = !!draft.id;
-    draft = { ...draftInit(), date: wasEdit ? defaultDate() : entry.date, payer: entry.payer };
-    toast(wasEdit ? '수정했어요' : `${won(amount)}원 저장`);
-    if (wasEdit) show('list'); else renderInput();
-  });
-  $('in-delete').addEventListener('click', () => {
-    if (!confirm('이 내역을 삭제할까요?')) return;
-    if (!save({ ...state, expenses: state.expenses.filter((e) => e.id !== draft.id) })) return;
-    draft = draftInit(); toast('삭제했어요'); show('list');
-  });
-  $('edit-cancel').addEventListener('click', () => { draft = draftInit(); show('list'); });
-
-  /* ---------- list ---------- */
-  function tagHtml(e) {
-    const [a, b] = state.trip.people;
-    const payer = e.payer === 'fund' ? '<span class="tag fund">공금</span>' : `<span class="tag p${e.payer}">${esc(personName(e.payer))}</span>`;
-    const share = e.share === 'both' ? '반반' : `${esc(e.share === 0 ? a : b)}만`;
-    return `${payer}${share}`;
-  }
-  let listDay = null;
-  function dayLabel(d) {
-    if (d === 'pre') return '여행 전 · 미리 결제';
-    const idx = Calc.dayIndex(state.trip.start, d);
-    return idx >= 1 && d <= state.trip.end ? `${idx}일차 · ${fmtDate(d)}` : `여행 기간 밖 · ${fmtDate(d)}`;
-  }
-  const sumOf = (list) => list.reduce((s, e) => s + e.amount, 0);
-  function renderList() {
-    const all = state.expenses;
-    const fundSum = sumOf(all.filter((e) => e.payer === 'fund'));
-    $('list-total').innerHTML = `<div class="k">총 지출 · ${all.length}건</div><div class="v">${won(sumOf(all))}<small>원</small></div>
-      <div class="s">개인 결제 ${won(sumOf(all) - fundSum)} · 공금 ${won(fundSum)}</div>`;
-    const stray = [...new Set(all.map((e) => e.date))].filter((d) => d !== 'pre' && !tripDays().includes(d)).sort();
-    const days = ['pre', ...tripDays(), ...stray];
-    $('list-days').innerHTML = days.map((d) => {
-      const items = all.filter((e) => e.date === d);
-      return `<button class="item dayrow${items.length ? '' : ' zero'}" data-day="${esc(d)}">
-        <span class="t"><div class="n">${dayLabel(d)}</div><div class="m">${items.length}건</div></span>
-        <span class="a">${won(sumOf(items))}<i>›</i></span></button>`;
-    }).join('');
-    const showDay = listDay !== null;
-    $('list-home').classList.toggle('hide', showDay);
-    $('list-day').classList.toggle('hide', !showDay);
-    if (!showDay) return;
-    const items = all.filter((e) => e.date === listDay).sort((x, y) => y.created - x.created);
-    $('day-title').textContent = dayLabel(listDay);
-    $('day-total').textContent = `${won(sumOf(items))}원`;
-    $('list-body').innerHTML = items.length ? items.map((e) => { const c = catOf(e.cat); return `
-      <button class="item" data-id="${esc(e.id)}"><span class="ico">${c.ico}</span>
-        <span class="t"><div class="n">${esc(e.memo || c.name)}</div><div class="m">${tagHtml(e)}</div></span>
-        <span class="a">${won(e.amount)}</span></button>`; }).join('')
-      : '<div class="empty-st">이 날은 기록이 없어요</div>';
-  }
-  $('list-days').addEventListener('click', (e) => {
-    const d = e.target.closest('.dayrow')?.dataset.day; if (!d) return;
-    listDay = d; renderList();
-  });
-  $('list-back').addEventListener('click', () => { listDay = null; renderList(); });
-  $('list-body').addEventListener('click', (e) => {
-    const id = e.target.closest('.item')?.dataset.id; if (!id) return;
-    const x = state.expenses.find((v) => v.id === id); if (!x) return;
-    draft = { ...x, amount: String(x.amount) };
-    show('input');
-  });
-
-  /* ---------- settle ---------- */
-  function renderSettle() {
-    const t = state.trip; const r = Calc.settle(t, state.expenses); const [a, b] = t.people;
-    const P = r.personal, F = r.fund;
-    const FN = r.final;
-    const hero = (FN.transfer
-      ? `<div class="k">최종 정산 · ${esc(t.people[FN.transfer.from])} → ${esc(t.people[FN.transfer.to])}<span>총 지출 ${won(r.total)}원</span></div><div class="v">${won(FN.transfer.amount)}<small>원</small></div>`
-      : `<div class="k">최종 정산<span>총 지출 ${won(r.total)}원</span></div><div class="v sm">주고받을 돈 없음</div>`)
-      + `<table class="parts">
-          <tr><th>+ 받을 돈 · − 줄 돈</th><th>${esc(a)}</th><th>${esc(b)}</th></tr>
-          <tr><td>개인 결제</td><td>${Calc.signedWon(FN.personalNet[0])}</td><td>${Calc.signedWon(FN.personalNet[1])}</td></tr>
-          <tr><td>${Calc.fundLabel(F).replace(' (', '<br><small>(').replace(/\)$/, ')</small>')}</td><td>${Calc.signedWon(FN.fundNet[0])}</td><td>${Calc.signedWon(FN.fundNet[1])}</td></tr>
-          <tr class="sum"><td>합계</td><td>${Calc.signedWon(FN.net[0])}</td><td>${Calc.signedWon(FN.net[1])}</td></tr>
-        </table>`;
-    const pct = F.total ? Math.min(100, (F.spent / F.total) * 100) : 0;
-    $('settle-body').innerHTML = `
-      <div class="s-head"><h1>${esc(t.name)}</h1>
-        <span class="acts"><button class="share" id="img-btn" aria-label="이미지 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>이미지</button>
-        <button class="share" id="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유</button></span></div>
-      <div class="hero">${hero}</div>
-      <div class="sec">
-        <div class="sec-t">개인 결제 <span>여행 전 + 여행 중, 각자 카드로 낸 것</span></div>
-        <table class="calc">
-          <tr><th></th><th>${esc(a)}</th><th>${esc(b)}</th></tr>
-          <tr><td>낸 돈</td><td>${won(P.paid[0])}</td><td>${won(P.paid[1])}</td></tr>
-          <tr><td>1인 부담</td><td>${won(P.owed[0])}</td><td>${won(P.owed[1])}</td></tr>
-        </table>
-      </div>
-      <div class="sec">
-        <div class="sec-t">공금 <span>${F.left >= 0 ? won(F.left) + '원 남음' : won(-F.left) + '원 초과'}</span></div>
-        <div class="bar${F.left < 0 ? ' over' : ''}"><div style="width:${pct}%"></div></div>
-        <div class="note">${won(F.spent)} / ${won(F.total)}원 사용 · ${esc(t.people[FN.holder])} 보관</div>
-      </div>
-      ${r.byCat.length ? `<div class="sec cats">${r.byCat.map((c) => { const k = catOf(c.cat); return `
-        <div class="r"><span>${k.ico} ${k.name}</span><span>${won(c.amount)}</span></div>`; }).join('')}</div>` : ''}`;
-  }
-
-  async function saveImage() {
-    const r = Calc.settle(state.trip, state.expenses);
-    const cats = r.byCat.map((c) => ({ ...catOf(c.cat), amount: c.amount }));
-    const md = (iso) => { const [, m, d] = iso.split('-'); return `${Number(m)}/${Number(d)}`; };
-    const blob = await SettleImage.render({ trip: state.trip, r, cats, md });
-    const file = new File([blob], `${state.trip.name}-정산.png`, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); } catch (err) { if (err && err.name !== 'AbortError') throw err; }
-      return;
-    }
-    const url = URL.createObjectURL(blob);
-    const link = Object.assign(document.createElement('a'), { href: url, download: file.name });
-    document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    toast('이미지를 저장했어요');
-  }
-
-  $('settle-body').addEventListener('click', (e) => {
-    if (e.target.closest('#img-btn')) { saveImage().catch(() => toast('이미지를 만들지 못했어요')); return; }
-    if (!e.target.closest('#share-btn')) return;
-    const text = Calc.summaryText(state.trip, Calc.settle(state.trip, state.expenses), state.expenses, (x) => x.memo || catOf(x.cat).name);
-    if (navigator.share) {
-      navigator.share({ text }).catch((err) => { if (err && err.name !== 'AbortError') copyText(text).then(() => toast('정산 내용을 복사했어요')); });
-      return;
-    }
-    copyText(text).then(() => toast('정산 내용을 복사했어요 — 카톡에 붙여넣기')).catch(() => toast('복사하지 못했어요'));
-  });
-
-  /* ---------- backup ---------- */
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
-    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand('copy'); ta.remove();
-    return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
-  }
-  $('bk-copy').addEventListener('click', () => {
-    copyText(JSON.stringify(state)).then(() => toast('백업을 복사했어요')).catch(() => {
-      $('bk-area').classList.remove('hide'); $('bk-text').value = JSON.stringify(state); $('bk-text').select();
-      toast('자동 복사 실패 — 직접 복사해주세요');
-    });
-  });
-  function toggleRestore(view) {
-    $(view).appendChild($('bk-area'));
-    $('bk-area').classList.toggle('hide'); $('bk-text').value = ''; $('bk-err').classList.add('hide');
-  }
-  $('bk-open').addEventListener('click', () => toggleRestore('v-more'));
-  $('setup-restore').addEventListener('click', () => toggleRestore('v-setup'));
-  const validPerson = (v, extra) => v === 0 || v === 1 || v === extra;
-  function validate(data) {
-    const t = data && data.trip;
-    const isDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
-    const isName = (n) => typeof n === 'string' && n.trim() !== '';
-    if (!t || !Array.isArray(t.people) || t.people.length !== 2 || !t.people.every(isName) || t.people[0] === t.people[1]) return false;
-    if (!isDate(t.start) || !isDate(t.end) || !Number.isFinite(t.fundPerPerson) || t.fundPerPerson < 0) return false;
-    if (!Array.isArray(data.expenses)) return false;
-    return data.expenses.every((e) => e && typeof e.id === 'string' && /^[a-z0-9]+$/i.test(e.id) &&
-      (e.date === 'pre' || isDate(e.date)) && Number.isFinite(e.amount) && e.amount > 0 &&
-      (e.memo === undefined || typeof e.memo === 'string') && (e.cat === undefined || typeof e.cat === 'string') &&
-      validPerson(e.payer, 'fund') && validPerson(e.share, 'both'));
-  }
-  $('bk-restore').addEventListener('click', () => {
-    let data; try { data = JSON.parse($('bk-text').value.trim()); } catch (e) { data = null; }
-    if (!validate(data)) { $('bk-err').textContent = '백업 텍스트 형식이 아니에요. 전체를 다시 붙여넣어주세요.'; $('bk-err').classList.remove('hide'); return; }
-    if (!confirm(`지금 기록을 지우고 백업(${data.expenses.length}건)으로 바꿀까요?`)) return;
-    if (!save({ trip: data.trip, expenses: data.expenses.map((e) => ({ memo: '', cat: 'etc', created: 0, ...e })) })) return;
-    $('bk-area').classList.add('hide'); draft = draftInit(); toast('복원했어요'); show('settle');
-  });
-  $('bk-text').addEventListener('input', () => $('bk-err').classList.add('hide'));
-
-  $('trip-edit').addEventListener('click', () => openSetup(true));
-  $('trip-reset').addEventListener('click', () => {
-    if (!confirm('모든 기록을 지울까요? 되돌릴 수 없어요.\n(필요하면 먼저 백업을 복사해두세요)')) return;
-    if (!save({ trip: null, expenses: [] })) return;
-    draft = null; openSetup(false);
-  });
-
-  document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.tab !== 'input' && draft && draft.id) draft = draftInit();
-    if (b.dataset.tab === 'list') listDay = null;
-    show(b.dataset.tab);
-  }));
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || !state.trip || !draft || draft.id) return;
-    if (draft.madeOn === isoLocal(new Date())) return;
-    draft = { ...draft, date: defaultDate(), madeOn: isoLocal(new Date()) };
-    if (tab === 'input') renderInput();
-  });
-
-  if (state.trip) { draft = draftInit(); show('input'); } else openSetup(false);
-
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
-})();
+// A script that failed to load (weak signal mid-update) must not leave a blank screen.
+addEventListener('load', () => {
+  if (!document.querySelector('.view.on')) document.querySelector('.app').insertAdjacentHTML('beforeend', '<div class="empty-st">앱을 다 불러오지 못했어요.<br>인터넷이 될 때 다시 열어주세요. 기록은 그대로 있어요.</div>');
+});
 </script>
+<script src="js/calc.js?v=11"></script>
+<script src="js/store.js?v=11"></script>
+<script src="js/share-image.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
