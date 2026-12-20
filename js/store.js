@@ -69,7 +69,9 @@
     const data = parse(text);
     if (isState(data)) {
       const ok = data.trips.every((x) => x && isId(x.id) && isTripEntry(x)) && data.splits.every(isSplit);
-      return ok ? { kind: 'all', state: { v: 2, trips: data.trips, splits: data.splits } } : null;
+      if (!ok || !isText(data.account)) return null;
+      const account = data.account ? { account: data.account } : {};
+      return { kind: 'all', state: { v: 2, trips: data.trips, splits: data.splits, ...account } };
     }
     if (!isTripEntry(data)) return null;
     return { kind: 'trip', entry: { id: newId(), trip: data.trip, expenses: data.expenses.map(withDefaults) } };

@@ -111,3 +111,9 @@ test('share that covers everyone reads as everyone', () => {
   assert.deepEqual(S.tidyShare([0, 1], 3), [0, 1]);
   assert.equal(S.tidyShare(1, 2), 1);
 });
+
+test('backup carries the account, and bad account values are rejected', () => {
+  const state = { v: 2, trips: [], splits: [], account: '테스트은행 000' };
+  assert.deepEqual(S.parseBackup(JSON.stringify(state)), { kind: 'all', state });
+  assert.equal(S.parseBackup(JSON.stringify({ ...state, account: { a: 1 } })), null);
+});

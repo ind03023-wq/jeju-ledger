@@ -53,6 +53,15 @@
     return y + 34;
   }
 
+  // Account line at the bottom of the orange card.
+  function drawAccount(ctx, account, bottom) {
+    if (!account) return;
+    const x = PAD + 16, xr = W - PAD - 16;
+    hr(ctx, x, xr, bottom - 32, 'rgba(255,255,255,.35)');
+    text(ctx, '보낼 계좌', x, bottom - 12, { size: 11, color: 'rgba(255,255,255,.85)' });
+    text(ctx, fit(ctx, account, 13, 700, xr - x - 58), xr, bottom - 12, { size: 13, weight: 700, color: C.white, align: 'right' });
+  }
+
   // Two people with a fund: one transfer and a side-by-side +/- table.
   function drawPair(ctx, d, top) {
     const { trip, r } = d;
@@ -66,7 +75,7 @@
       ['개인 결제', null, FN.personalNet],
       [Calc.fundLabel(F).replace(/ \(.*\)$/, ''), (Calc.fundLabel(F).match(/\((.*)\)$/) || [])[1], FN.fundNet],
     ];
-    const cardH = 136 + rows.reduce((h, row) => h + (row[1] ? 34 : 20), 0);
+    const cardH = 136 + rows.reduce((h, row) => h + (row[1] ? 34 : 20), 0) + (d.account ? 30 : 0);
     roundRect(ctx, PAD, y, W - PAD * 2, cardH, 16, C.accent);
     const cx = PAD + 16, cr = right - 16, ca = cr - 84;
     let cy = y + 26;
@@ -93,6 +102,7 @@
     text(ctx, '합계', cx, cy, { size: 13, weight: 700, color: C.white });
     text(ctx, Calc.signedWon(FN.net[0]), ca, cy, { size: 14, weight: 800, color: C.white, align: 'right' });
     text(ctx, Calc.signedWon(FN.net[1]), cr, cy, { size: 14, weight: 800, color: C.white, align: 'right' });
+    drawAccount(ctx, d.account, y + cardH);
     y += cardH + 12;
 
     // Personal payments
@@ -118,7 +128,7 @@
     const right = W - PAD, x = PAD + 16, xr = right - 16;
     let y = top;
     const sends = FN.transfers;
-    const heroH = 44 + Math.max(1, sends.length) * 28;
+    const heroH = 44 + Math.max(1, sends.length) * 28 + (d.account ? 30 : 0);
     roundRect(ctx, PAD, y, W - PAD * 2, heroH, 16, C.accent);
     text(ctx, '보낼 돈', x, y + 26, { size: 13, weight: 600, color: C.white });
     if (!sends.length) text(ctx, '주고받을 돈 없음', x, y + 54, { size: 20, weight: 800, color: C.white });
@@ -127,6 +137,7 @@
       text(ctx, fit(ctx, `${names[s.from]} → ${names[s.to]}`, 17, 700, 160), x, yy, { size: 17, weight: 700, color: C.white });
       text(ctx, `${won(s.amount)}원`, xr, yy, { size: 17, weight: 800, color: C.white, align: 'right' });
     });
+    drawAccount(ctx, d.account, y + heroH);
     y += heroH + 12;
 
     const cols = [['결제한 돈', (p) => won(P.paid[p])], ['내야 할 돈', (p) => won(P.owed[p])],

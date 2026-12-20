@@ -91,7 +91,6 @@
   }
 
   const won = (n) => Math.round(n).toLocaleString('ko-KR');
-  const md = (iso) => { const [, m, d] = iso.split('-'); return `${Number(m)}/${Number(d)}`; };
 
   const signedWon = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + won(Math.abs(n));
   // "공금 남은 돈 78,000 (인당 39,000)" — per-person part only when everyone gets the same.
@@ -101,56 +100,17 @@
     return same && F.left !== 0 ? `${head} (인당 ${won(Math.abs(F.refund[0]))})` : head;
   }
 
-  const MAX_ITEMS = 5;
-  function itemLine(list, labelOf) {
-    const sorted = [...list].sort((x, y) => y.amount - x.amount);
-    const shown = sorted.slice(0, MAX_ITEMS).map((e) => `${labelOf(e)} ${won(e.amount)}`).join(' + ');
-    const more = sorted.length > MAX_ITEMS ? ` 외 ${sorted.length - MAX_ITEMS}건` : '';
-    return `${shown}${more} = ${won(sum(list))}`;
-  }
-
-  // Plain-text settlement summary for sharing (KakaoTalk, Messages). Used by trips and quick splits.
-  function summaryText(trip, r, expenses, labelOf) {
+  // Short message for KakaoTalk: what each person sends, then my account.
+  // Person 0 is the phone's owner, so the account only appears when someone sends to them.
+  function shareText(trip, r, account) {
     const names = trip.people;
-    const P = r.personal, F = r.fund, FN = r.final;
-    const personal = expenses.filter((e) => e.payer !== 'fund');
-    const arrow = (t) => `${names[t.from]} → ${names[t.to]} ${won(t.amount)}원`;
-    const everyone = (v) => names.map((n, p) => `${n} ${signedWon(v[p])}`).join(' · ');
-    const when = trip.date ? md(trip.date) : `${md(trip.start)}~${md(trip.end)}`;
-
-    const lines = [`${trip.date ? '🧾' : '🍊'} ${trip.name} 정산 (${when})`];
-    if (!FN.transfers.length) lines.push('👉 최종: 주고받을 돈 없음');
-    else if (FN.transfers.length === 1) lines.push(`👉 최종: ${arrow(FN.transfers[0])}`);
-    else FN.transfers.forEach((t) => lines.push(`👉 ${arrow(t)}`));
-    lines.push(`총 ${won(r.total)}원`, '', '(+ 받을 돈 · − 줄 돈)');
-    if (r.hasFund) {
-      lines.push(`개인 결제: ${everyone(FN.personalNet)}`, `${fundLabel(F)}: ${everyone(FN.fundNet)}`);
-    }
-    lines.push(`합계: ${everyone(FN.net)}`);
-
-    if (personal.length) {
-      lines.push('', '[각자 결제한 것]');
-      names.forEach((n, p) => {
-        const mine = personal.filter((e) => e.payer === p);
-        if (mine.length) lines.push(`${n}: ${itemLine(mine, labelOf)}`);
-      });
-      lines.push('', '[내야 할 돈]', names.map((n, p) => `${n} ${won(P.owed[p])}`).join(' · '));
-      const groups = new Map();
-      personal.filter((e) => e.share !== 'both').forEach((e) => {
-        const who = [].concat(e.share).map((p) => names[p]).join('·');
-        groups.set(who, [...(groups.get(who) || []), `${labelOf(e)} ${won(e.amount)}`]);
-      });
-      groups.forEach((items, who) => lines.push(`(${who}만 쓴 것: ${items.join(', ')})`));
-    }
-
-    if (r.hasFund) {
-      const used = `${won(F.spent)} 사용 · ${F.left >= 0 ? won(F.left) + ' 남음' : won(-F.left) + ' 초과'}`;
-      const even = F.refund[0] >= 0 && F.refund.every((v) => v === F.refund[0]);
-      const refunds = names.map((n, p) => `${n} ${won(Math.abs(F.refund[p]))} ${F.refund[p] >= 0 ? '돌려받기' : '더 내기'}`).join(' · ');
-      lines.push('', `[공금 ${won(F.total)}원 · ${names[FN.holder]} 보관]`, even ? `${used} → ${won(F.refund[0])}씩` : `${used}\n${refunds}`);
-    }
-    return lines.join('\n');
+    const list = r.final.transfers;
+    const toMe = !!account && list.some((t) => t.to === 0);
+    const lines = list.map((t) => `${names[t.from]}${toMe && t.to === 0 ? '' : ` → ${names[t.to]}`} ${won(t.amount)}원`);
+    return [`${trip.date ? '🧾' : '🍊'} ${trip.name} 정산`, '',
+      ...(lines.length ? lines : ['주고받을 돈 없음']),
+      ...(toMe ? ['', '보낼 계좌', account] : [])].join('\n');
   }
 
-  return { settle, dayIndex, summaryText, fundLabel, signedWon };
+  return { settle, dayIndex, shareText, fundLabel, signedWon };
 });

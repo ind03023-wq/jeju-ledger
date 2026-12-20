@@ -9,7 +9,6 @@
   const DEFAULT_FUND = 100000;
   const DEFAULT_SPLIT_NAME = '약속';
   const MAX_PAYER_CHIPS = 5;      // more than this and the payer becomes a dropdown
-  const MAX_ROWS_WITH_CATS = 5;   // people (+1 for a fund); bigger groups hide categories so settle fits one screen
   const WIDE_AMOUNT = 1000000;    // amounts from here need a smaller font in the four-column table
   const catOf = (id) => CATS.find((c) => c.id === id) || CATS[CATS.length - 1];
   const $ = (id) => document.getElementById(id);
@@ -428,6 +427,9 @@
   const ICON_IMAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
   const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 
+  const accountToShow = (r) => (r.final.transfers.some((t) => t.to === 0) ? state.account || '' : '');
+  const accountHtml = (r) => (accountToShow(r) ? `<div class="acct"><small>보낼 계좌</small>${esc(accountToShow(r))}</div>` : '');
+
   // Two people with a fund: one transfer plus the +/- table side by side.
   function pairHtml(t, r) {
     const [a, b] = t.people.map(esc);
@@ -438,7 +440,7 @@
         <div class="k">최종 정산${send ? ` · ${esc(t.people[send.from])} → ${esc(t.people[send.to])}` : ''}<span>총 지출 ${won(r.total)}원</span></div>
         ${send ? `<div class="v">${won(send.amount)}<small>원</small></div>` : '<div class="v sm">주고받을 돈 없음</div>'}
         <table class="parts"><tr><th>+ 받을 돈 · − 줄 돈</th><th>${a}</th><th>${b}</th></tr>
-          ${row('개인 결제', FN.personalNet)}${row(fund, FN.fundNet)}${row('합계', FN.net).replace('<tr>', '<tr class="sum">')}</table></div>
+          ${row('개인 결제', FN.personalNet)}${row(fund, FN.fundNet)}${row('합계', FN.net).replace('<tr>', '<tr class="sum">')}</table>${accountHtml(r)}</div>
       <div class="sec"><div class="sec-t">개인 결제 <span>결제한 돈 − 내야 할 돈 = 받을 돈(+)</span></div>
         <table class="calc"><tr><th></th><th>${a}</th><th>${b}</th></tr>
           <tr><td>결제한 돈</td><td>${won(P.paid[0])}</td><td>${won(P.paid[1])}</td></tr>
@@ -452,7 +454,7 @@
       ${r.hasFund ? `<td>${Calc.signedWon(FN.fundNet[p])}</td>` : ''}<td class="${signClass(FN.net[p])}">${Calc.signedWon(FN.net[p])}</td></tr>`).join('');
     const wide = [...P.paid, ...P.owed, ...FN.net, ...FN.fundNet].some((v) => Math.abs(v) >= WIDE_AMOUNT);
     return `<div class="hero"><div class="k">보낼 돈<span>총 ${won(r.total)}원${perHead ? ` · 인당 ${won(perHead)}원` : ''}</span></div>
-        ${sends ? `<div class="sends${FN.transfers.length > 4 ? ' two' : ''}">${sends}</div>` : '<div class="v sm">주고받을 돈 없음</div>'}</div>
+        ${sends ? `<div class="sends${FN.transfers.length > 4 ? ' two' : ''}">${sends}</div>` : '<div class="v sm">주고받을 돈 없음</div>'}${accountHtml(r)}</div>
       <div class="sec"><table class="per${names.length > 6 ? ' tight' : ''}${r.hasFund ? ' four' : ''}${wide ? ' wide' : ''}">
         <tr><th></th><th>결제한 돈</th><th>내야 할 돈</th>${r.hasFund ? '<th>공금</th>' : ''}<th>합계</th></tr>${rows}</table>
         <div class="note">합계가 +면 받을 돈, −면 줄 돈</div></div>`;
@@ -476,7 +478,7 @@
   function renderSettle() {
     const { trip: t, expenses, r, perHead } = settlement();
     const split = isSplit();
-    const showCats = !split && r.byCat.length && t.people.length + (r.hasFund ? 1 : 0) <= MAX_ROWS_WITH_CATS;
+    const showCats = !split && r.byCat.length;
     $('settle-body').innerHTML = `
       <div class="s-head">${split ? '<button class="b" id="settle-back" aria-label="뒤로">‹</button>' : ''}<h1>${esc(t.name)}</h1>
         <span class="acts"><button class="share" id="img-btn" aria-label="이미지 저장">${ICON_IMAGE}이미지</button>
@@ -485,6 +487,9 @@
       ${r.hasFund ? fundHtml(t, r) : ''}
       ${showCats ? catsHtml(r) : ''}
       ${split ? `<div class="list fill">${expenses.map(splitRow).join('')}</div>` : ''}`;
+    // Keep the screen scroll-free: categories give way first (they stay in the image).
+    const body = $('settle-body');
+    if (body.scrollHeight > body.clientHeight) body.querySelector('.cats')?.classList.add('hide');
   }
 
   const labelOf = (x) => x.memo || (isSplit() ? '결제' : catOf(x.cat).name);
@@ -493,7 +498,7 @@
     const split = isSplit();
     const cats = split ? [] : r.byCat.map((c) => ({ ...catOf(c.cat), amount: c.amount }));
     const items = split ? expenses.map((e) => ({ name: labelOf(e), who: trip.people[e.payer], amount: e.amount })) : [];
-    const blob = await SettleImage.render({ trip, r, cats, items, perHead, md });
+    const blob = await SettleImage.render({ trip, r, cats, items, perHead, md, account: accountToShow(r) });
     const file = new File([blob], `${trip.name.replace(/[\\/:*?"<>|]/g, '-')}-정산.png`, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file] }); } catch (err) { if (err && err.name !== 'AbortError') throw err; }
@@ -506,8 +511,8 @@
     toast('이미지를 저장했어요');
   }
   function shareText() {
-    const { trip, expenses, r } = settlement();
-    const text = Calc.summaryText(trip, r, expenses, labelOf);
+    const { trip, r } = settlement();
+    const text = Calc.shareText(trip, r, state.account);
     const copy = () => copyText(text).then(() => toast('정산 내용을 복사했어요 — 카톡에 붙여넣기')).catch(() => toast('복사하지 못했어요'));
     if (!navigator.share) { copy(); return; }
     navigator.share({ text }).catch((err) => { if (err && err.name !== 'AbortError') copy(); });
@@ -515,8 +520,29 @@
   $('settle-body').addEventListener('click', (e) => {
     if (e.target.closest('#settle-back')) show('split');
     else if (e.target.closest('#img-btn')) saveImage().catch(() => toast('이미지를 만들지 못했어요'));
-    else if (e.target.closest('#share-btn')) shareText();
+    else if (e.target.closest('#share-btn')) {
+      const needsAccount = !state.account && settlement().r.final.transfers.some((t) => t.to === 0);
+      if (needsAccount) openAccount('settle'); else shareText();
+    }
     else if (isSplit() && e.target.closest('.item')) show('split');
+  });
+
+  /* ---------- my account ---------- */
+  let accountFrom = 'home';
+  function openAccount(from) {
+    accountFrom = from;
+    $('f-account').value = state.account || '';
+    $('account-skip').classList.toggle('hide', from !== 'settle');
+    show('account');
+  }
+  $('go-account').addEventListener('click', () => openAccount('home'));
+  $('more-account').addEventListener('click', () => openAccount('more'));
+  $('account-back').addEventListener('click', () => show(accountFrom));
+  $('account-skip').addEventListener('click', () => { show('settle'); shareText(); });
+  $('account-save').addEventListener('click', () => {
+    if (!save({ ...state, account: $('f-account').value.trim() })) return;
+    show(accountFrom);
+    if (accountFrom === 'settle' && state.account) shareText(); else toast('저장했어요');
   });
 
   /* ---------- backup ---------- */
@@ -552,7 +578,7 @@
     const question = all ? `지금 기록을 모두 지우고 백업(여행 ${b.state.trips.length}개, 일반 정산 ${b.state.splits.length}개)으로 바꿀까요?`
       : `'${b.entry.trip.name}' 여행(${b.entry.expenses.length}건)을 추가할까요? 지금 기록은 그대로 있어요.`;
     if (!confirm(question)) return;
-    if (!save(all ? b.state : { ...state, trips: [...state.trips, b.entry] })) return;
+    if (!save(all ? { ...(state.account ? { account: state.account } : {}), ...b.state } : { ...state, trips: [...state.trips, b.entry] })) return;
     cur = null; draft = null; toast('복원했어요'); show('home');
   });
 

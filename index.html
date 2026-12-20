@@ -108,6 +108,8 @@ h1{font-size:24px;font-weight:700;margin:6px 2px 14px;letter-spacing:-.4px}
 .hero .v{font-size:30px;font-weight:800;margin-top:0;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .hero .v small{font-size:20px;font-weight:600;margin-left:2px;opacity:.9}
 .hero .v.sm{font-size:24px}
+.acct{font-size:13px;font-weight:600;margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct small{font-size:12px;font-weight:400;opacity:.9;margin-right:6px}
 .parts{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;font-variant-numeric:tabular-nums}
 .parts th{font-size:11px;font-weight:500;opacity:.8;text-align:right;padding:6px 0 2px;border-top:1px solid rgba(255,255,255,.3)}
 .parts th:first-child{text-align:left}
@@ -221,7 +223,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
       <button class="card" id="go-trips"><span class="e">✈️</span><span class="t"><div class="n">여행 가계부</div><div class="m" id="home-trips"></div></span><i>›</i></button>
       <button class="card" id="go-splits"><span class="e">🧾</span><span class="t"><div class="n">일반 정산</div><div class="m" id="home-splits"></div></span><i>›</i></button>
     </div>
-    <div class="foot"><button id="go-backup">백업 · 복원</button></div>
+    <div class="foot"><button id="go-account">내 계좌</button><button id="go-backup">백업 · 복원</button></div>
   </section>
 
   <section class="view" id="v-trips">
@@ -308,9 +310,18 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--li
     <h1>설정</h1>
     <div class="menu" style="margin-top:0">
       <button id="trip-edit">여행 정보 수정</button>
+      <button id="more-account">내 계좌</button>
       <button id="more-backup">백업 · 복원</button>
       <button class="danger" id="trip-delete">이 여행 삭제</button>
     </div>
+  </section>
+
+  <section class="view" id="v-account">
+    <div class="back"><button id="account-back" aria-label="뒤로">‹</button><h1>내 계좌</h1></div>
+    <div class="field"><label for="f-account">은행, 계좌번호, 이름</label><input id="f-account" placeholder="은행 계좌번호 이름" maxlength="50" autocomplete="off"></div>
+    <p class="note" style="margin:0 4px">나에게 보낼 돈이 있을 때 정산 화면, 이미지, 공유 글에 나와요. 이 폰에만 저장되고, 백업을 복사하면 같이 들어가요.</p>
+    <button class="primary" id="account-save">저장</button>
+    <button class="ghost hide" id="account-skip">계좌 없이 공유</button>
   </section>
 
   <section class="view" id="v-backup">
@@ -344,9 +355,9 @@ addEventListener('load', () => {
   if (!document.querySelector('.view.on')) document.querySelector('.app').insertAdjacentHTML('beforeend', '<div class="empty-st">앱을 다 불러오지 못했어요.<br>인터넷이 될 때 다시 열어주세요. 기록은 그대로 있어요.</div>');
 });
 </script>
-<script src="js/calc.js?v=11"></script>
-<script src="js/store.js?v=11"></script>
-<script src="js/share-image.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/calc.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+<script src="js/share-image.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>
