@@ -1,5 +1,5 @@
-const CACHE = 'jeju-ledger-v13';
-const ASSETS = ['./', './js/calc.js?v=13', './js/store.js?v=13', './js/share-image.js?v=13', './js/app.js?v=13', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png'];
+const CACHE = 'jeju-ledger-v14';
+const ASSETS = ['./', './js/calc.js?v=14', './js/store.js?v=14', './js/share-image.js?v=14', './js/app.js?v=14', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png'];
 const NETWORK_TIMEOUT_MS = 2500;
 
 // Safari refuses redirected responses for navigations, so store a clean copy.

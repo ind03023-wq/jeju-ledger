@@ -69,6 +69,14 @@
     input: renderInput, list: renderList, settle: renderSettle,
   };
   let view = 'home';
+  // A new version reloads the page only on a list screen, never while something is being entered.
+  const SAFE_TO_RELOAD = ['home', 'trips', 'splits'];
+  let updateReady = false;
+  function applyUpdate() {
+    if (!updateReady || !SAFE_TO_RELOAD.includes(view)) return;
+    updateReady = false;
+    location.reload();
+  }
   function show(name) {
     view = name;
     document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + name));
@@ -76,6 +84,7 @@
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
     if (RENDER[name]) RENDER[name]();
     window.scrollTo(0, 0);
+    applyUpdate();
   }
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
   document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => {
@@ -85,7 +94,9 @@
   }));
 
   /* ---------- home, lists ---------- */
+  const VERSION = new URL(document.currentScript.src).searchParams.get('v');
   function renderHome() {
+    $('version').textContent = `버전 ${VERSION}`;
     const names = (list) => list.slice(-2).reverse().join(', ');
     $('home-trips').textContent = state.trips.length ? `${state.trips.length}개 · ${names(state.trips.map((t) => t.trip.name))}` : '여행별로 기록하고 공금까지 정산';
     $('home-splits').textContent = state.splits.length ? `${state.splits.length}개 · ${names(state.splits.map((s) => s.name))}` : '약속 때마다 바로 나누기';
@@ -610,6 +621,14 @@
   if (broken) alert('저장된 기록을 읽지 못했어요. 메인의 백업 · 복원에서 백업을 붙여넣어 주세요.');
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    const sw = navigator.serviceWorker;
+    const hadVersion = !!sw.controller; // the very first install is not an update
+    sw.addEventListener('controllerchange', () => { if (hadVersion) { updateReady = true; applyUpdate(); } });
+    sw.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      // iOS keeps the app open in the background for days, so look for a new version on every return.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {}); // offline: try next time
+      });
+    }).catch(() => {});
   }
 })();
