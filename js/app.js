@@ -2,7 +2,7 @@
   const CATS = [
     { id: 'flight', name: '항공', ico: '✈️' },
     { id: 'stay', name: '숙소', ico: '🏨' }, { id: 'car', name: '렌트카', ico: '🚗' },
-    { id: 'gas', name: '주유', ico: '⛽' }, { id: 'food', name: '식비', ico: '🍚' },
+    { id: 'gas', name: '충전', ico: '⚡' }, { id: 'food', name: '식비', ico: '🍚' },
     { id: 'cafe', name: '카페', ico: '☕' }, { id: 'ticket', name: '입장료', ico: '🎫' },
     { id: 'shop', name: '쇼핑', ico: '🛍️' }, { id: 'etc', name: '기타', ico: '📌' },
   ];
@@ -94,13 +94,12 @@
   }));
 
   /* ---------- home, lists ---------- */
-  const VERSION = new URL(document.currentScript.src).searchParams.get('v');
   function renderHome() {
-    $('version').textContent = `버전 ${VERSION}`;
-    const names = (list) => list.slice(-2).reverse().join(', ');
-    $('home-trips').textContent = state.trips.length ? `${state.trips.length}개 · ${names(state.trips.map((t) => t.trip.name))}` : '여행별로 기록하고 공금까지 정산';
-    $('home-splits').textContent = state.splits.length ? `${state.splits.length}개 · ${names(state.splits.map((s) => s.name))}` : '약속 때마다 바로 나누기';
+    const count = (list) => (list.length ? `${list.length}개` : '새로 만들기');
+    $('home-trips').textContent = count(state.trips);
+    $('home-splits').textContent = count(state.splits);
   }
+  document.querySelectorAll('.toc.soon').forEach((b) => b.addEventListener('click', () => toast('아직 만드는 중이에요')));
   $('go-trips').addEventListener('click', () => show('trips'));
   $('go-splits').addEventListener('click', () => show('splits'));
 
@@ -424,7 +423,7 @@
     const { trip, expenses: all } = book();
     const fundSum = sumOf(all.filter((e) => e.payer === 'fund'));
     const showFund = trip.fundPerPerson > 0 || fundSum > 0;
-    $('list-total').innerHTML = `<div class="k">총 지출 · ${all.length}건</div><div class="v">${won(sumOf(all))}<small>원</small></div>
+    $('list-total').innerHTML = `${TOMATO}<div class="k">총 지출 · ${all.length}건</div><div class="v">${won(sumOf(all))}<small>원</small></div>
       ${showFund ? `<div class="s">개인 결제 ${won(sumOf(all) - fundSum)} · 공금 ${won(fundSum)}</div>` : ''}`;
     const stray = [...new Set(all.map((e) => e.date))].filter((d) => d !== 'pre' && !tripDays().includes(d)).sort();
     $('list-days').innerHTML = ['pre', ...tripDays(), ...stray].map((d) => {
@@ -462,8 +461,13 @@
   const ICON_IMAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
   const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 
+  const TOMATO = '<svg class="tomato" viewBox="10 16 80 76" aria-hidden="true"><ellipse cx="50" cy="59" rx="38" ry="31" fill="#d8241f"/><path d="M50 20L56 19C55 24 55 26 57 28C64 27 70 29 74 33C77 35 80 36 82 41C77 40 75 38 72 37C70 36 68 36 67 36C69 40 71 44 71 49C65 46 62 42 59 38C56 40 54 43 53 46C50 44 49 41 48 38C43 39 40 44 33 45C35 41 39 38 41 35C37 35 33 34 28 36C32 30 40 27 49 28C51 26 51 23 50 20Z" fill="#1c6b41"/></svg>';
+  const STARS = '<svg class="stars" viewBox="0 0 30 18" aria-hidden="true"><path d="M9 2L11 7L16.5 7.3L12.3 10.8L13.7 16L9 13L4.3 16L5.7 10.8L1.5 7.3L7 7Z" fill="none" stroke="#1c6b41" stroke-width="1.40" stroke-linejoin="round"/><path d="M23 8L24.3 11.2L27.7 11.4L25 13.6L26 17L23 15L20 17L21 13.6L18.3 11.4L21.7 11.2Z" fill="#1c6b41"/><circle cx="27.50" cy="5" r="1" fill="#1c6b41"/></svg>';
+  // Top of the label: name, one line of totals, tomato.
+  const labelTop = (t, sub) => `<div class="h-top">${isSplit() ? '<button class="b" id="settle-back" aria-label="뒤로">‹</button>' : ''}<div><h1><span>${esc(t.name)}</span>${STARS}</h1><p>${sub}</p></div></div>${TOMATO}`;
+
   const accountToShow = (r) => (r.final.transfers.some((t) => t.to === 0) ? state.account || '' : '');
-  const accountHtml = (r) => (accountToShow(r) ? `<div class="acct"><small>보낼 계좌</small>${esc(accountToShow(r))}</div>` : '');
+  const accountHtml = (t, r) => (accountToShow(r) ? `<div class="acct"><small>${esc(Calc.accountLabel(t, r))}</small>${esc(accountToShow(r))}</div>` : '');
 
   // Two people with a fund: one transfer plus the +/- table side by side.
   function pairHtml(t, r) {
@@ -471,12 +475,12 @@
     const P = r.personal, FN = r.final, send = FN.transfers[0];
     const row = (label, v) => `<tr><td>${label}</td><td>${Calc.signedWon(v[0])}</td><td>${Calc.signedWon(v[1])}</td></tr>`;
     const fund = Calc.fundLabel(r.fund).replace(' (', '<br><small>(').replace(/\)$/, ')</small>');
-    return `<div class="hero">
-        <div class="k">최종 정산${send ? ` · ${esc(t.people[send.from])} → ${esc(t.people[send.to])}` : ''}<span>총 지출 ${won(r.total)}원</span></div>
+    return `<div class="hero">${labelTop(t, `총 ${won(r.total)}원`)}
+        <div class="k">${send ? `${esc(t.people[send.from])} → ${esc(t.people[send.to])}` : '최종 정산'}</div>
         ${send ? `<div class="v">${won(send.amount)}<small>원</small></div>` : '<div class="v sm">주고받을 돈 없음</div>'}
         <table class="parts"><tr><th>+ 받을 돈 · − 줄 돈</th><th>${a}</th><th>${b}</th></tr>
-          ${row('개인 결제', FN.personalNet)}${row(fund, FN.fundNet)}${row('합계', FN.net).replace('<tr>', '<tr class="sum">')}</table>${accountHtml(r)}</div>
-      <div class="sec"><div class="sec-t">개인 결제 <span>결제한 돈 − 내야 할 돈 = 받을 돈(+)</span></div>
+          ${row('개인 결제', FN.personalNet)}${row(fund, FN.fundNet)}${row('합계', FN.net).replace('<tr>', '<tr class="sum">')}</table>${accountHtml(t, r)}</div>
+      <div class="paper"><div class="sec"><div class="sec-t">개인 결제 <span>결제한 돈 − 내야 할 돈 = 받을 돈(+)</span></div>
         <table class="calc"><tr><th></th><th>${a}</th><th>${b}</th></tr>
           <tr><td>결제한 돈</td><td>${won(P.paid[0])}</td><td>${won(P.paid[1])}</td></tr>
           <tr><td>내야 할 돈</td><td>${won(P.owed[0])}</td><td>${won(P.owed[1])}</td></tr></table></div>`;
@@ -488,11 +492,11 @@
     const rows = names.map((n, p) => `<tr><td>${n}</td><td>${won(P.paid[p])}</td><td>${won(P.owed[p])}</td>
       ${r.hasFund ? `<td>${Calc.signedWon(FN.fundNet[p])}</td>` : ''}<td class="${signClass(FN.net[p])}">${Calc.signedWon(FN.net[p])}</td></tr>`).join('');
     const wide = [...P.paid, ...P.owed, ...FN.net, ...FN.fundNet].some((v) => Math.abs(v) >= WIDE_AMOUNT);
-    return `<div class="hero"><div class="k">보낼 돈<span>총 ${won(r.total)}원${perHead ? ` · 인당 ${won(perHead)}원` : ''}</span></div>
-        ${sends ? `<div class="sends${FN.transfers.length > 4 ? ' two' : ''}">${sends}</div>` : '<div class="v sm">주고받을 돈 없음</div>'}${accountHtml(r)}</div>
-      <div class="sec"><table class="per${names.length > 6 ? ' tight' : ''}${r.hasFund ? ' four' : ''}${wide ? ' wide' : ''}">
+    return `<div class="hero">${labelTop(t, `총 ${won(r.total)}원${perHead ? ` · 인당 ${won(perHead)}원` : ''}`)}
+        ${sends ? `<div class="sends${FN.transfers.length > 4 ? ' two' : ''}">${sends}</div>` : '<div class="v sm">주고받을 돈 없음</div>'}${accountHtml(t, r)}</div>
+      <div class="paper"><div class="sec"><table class="per${names.length > 6 ? ' tight' : ''}${r.hasFund ? ' four' : ''}${wide ? ' wide' : ''}">
         <tr><th></th><th>결제한 돈</th><th>내야 할 돈</th>${r.hasFund ? '<th>공금</th>' : ''}<th>합계</th></tr>${rows}</table>
-        <div class="note">합계가 +면 받을 돈, −면 줄 돈</div></div>`;
+        <div class="note">합계가 +면 받을 돈, −면 줄 돈${FN.merged ? '<br>보낼 사람이 많아서 횟수를 줄여 합쳤어요' : ''}</div></div>`;
   }
   function fundHtml(t, r) {
     const F = r.fund;
@@ -515,13 +519,11 @@
     const split = isSplit();
     const showCats = !split && r.byCat.length;
     $('settle-body').innerHTML = `
-      <div class="s-head">${split ? '<button class="b" id="settle-back" aria-label="뒤로">‹</button>' : ''}<h1>${esc(t.name)}</h1>
-        <span class="acts"><button class="share" id="img-btn" aria-label="이미지 저장">${ICON_IMAGE}이미지</button>
-        <button class="share" id="share-btn">${ICON_SHARE}공유</button></span></div>
       ${r.hasFund && t.people.length === 2 ? pairHtml(t, r) : groupHtml(t, r, perHead)}
       ${r.hasFund ? fundHtml(t, r) : ''}
-      ${showCats ? catsHtml(r) : ''}
-      ${split ? `<div class="list fill">${expenses.map(splitRow).join('')}</div>` : ''}`;
+      ${showCats ? catsHtml(r) : ''}</div>
+      ${split ? `<div class="list fill">${expenses.map(splitRow).join('')}</div>` : ''}
+      <div class="acts"><button class="share" id="img-btn" aria-label="이미지 저장">${ICON_IMAGE}이미지</button><button class="share" id="share-btn">${ICON_SHARE}공유</button></div>`;
     // Keep the screen scroll-free: categories give way first (they stay in the image).
     const body = $('settle-body');
     if (body.scrollHeight > body.clientHeight) body.querySelector('.cats')?.classList.add('hide');

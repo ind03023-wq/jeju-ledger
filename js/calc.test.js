@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { settle, dayIndex, shareText, fundLabel } = require('./calc.js');
+const { settle, dayIndex, shareText, fundLabel, accountLabel } = require('./calc.js');
 
 const sumAll = (v) => v.reduce((a, b) => a + b, 0);
 const trio = { name: '부산 여행', people: ['나', 'A', 'B'], fundPerPerson: 50000, fundHolder: 0, start: '2026-12-12', end: '2026-12-14' };
@@ -127,7 +127,9 @@ test('three people: everyone shares, nets and transfers', () => {
     { amount: 24000, cat: 'cafe', payer: 1, share: 'both' },
   ]);
   assert.deepEqual(r.final.net, [52000, -14000, -38000]);
-  assert.deepEqual(r.final.transfers, [{ from: 2, to: 0, amount: 38000 }, { from: 1, to: 0, amount: 14000 }]);
+  // B owes both payers; A's debt to me is reduced by what I owe A.
+  assert.deepEqual(r.final.transfers, [{ from: 1, to: 0, amount: 22000 }, { from: 2, to: 0, amount: 30000 }, { from: 2, to: 1, amount: 8000 }]);
+  assert.equal(r.final.merged, false);
   assert.equal(r.hasFund, false);
 });
 
@@ -157,7 +159,33 @@ test('three people: third person can hold the fund', () => {
   assert.deepEqual(r.final.fundNet, [50000, 50000, -100000]);
 });
 
-test('ten people: transfers clear every balance in at most n-1 steps', () => {
+const clears = (r) => {
+  const left = [...r.final.net];
+  r.final.transfers.forEach((t) => { assert.ok(t.amount > 0); left[t.from] += t.amount; left[t.to] -= t.amount; });
+  assert.deepEqual(left.map((n) => n + 0), left.map(() => 0));
+};
+
+test('a friend who paid is paid back directly, also with a fund', () => {
+  const r = settle(trio, [
+    { amount: 90000, cat: 'food', payer: 'fund', share: 'both' },
+    { amount: 30000, cat: 'cafe', payer: 1, share: 'both' },
+  ]); // I hold 60,000 of the fund: 20,000 back to each; both of us owe A 10,000
+  assert.deepEqual(r.final.transfers, [{ from: 0, to: 1, amount: 30000 }, { from: 0, to: 2, amount: 20000 }, { from: 2, to: 1, amount: 10000 }]);
+  clears(r);
+});
+
+test('uneven amounts: what is sent always matches the totals', () => {
+  for (let i = 1; i < 60; i += 1) {
+    const r = settle({ ...trio, fundPerPerson: 1000 + i }, [
+      { amount: 1001 * i, cat: 'food', payer: 0, share: 'both' }, { amount: 707 * i, cat: 'food', payer: 1, share: 'both' },
+      { amount: 333 * i, cat: 'food', payer: 2, share: [0, 2] }, { amount: 100 * i + 1, cat: 'food', payer: 'fund', share: 'both' }]);
+    clears(r);
+    const P = r.personal;
+    r.final.net.forEach((n, p) => assert.ok(Math.abs(n - (P.paid[p] - P.owed[p] + r.final.fundNet[p])) <= 3));
+  }
+});
+
+test('ten people: too many pairs to list, so transfers are merged to at most n-1', () => {
   const people = Array.from({ length: 10 }, (_, i) => 'p' + i);
   const ex = people.map((_, i) => ({ amount: 1000 * (i * i + 7) + i, cat: 'etc', payer: i, share: i % 3 ? 'both' : [0, i === 0 ? 4 : i, 5] }));
   const r = settle({ ...trio, people, fundPerPerson: 0 }, ex);
@@ -165,6 +193,7 @@ test('ten people: transfers clear every balance in at most n-1 steps', () => {
   r.final.transfers.forEach((t) => { assert.ok(t.amount > 0); left[t.from] += t.amount; left[t.to] -= t.amount; });
   assert.deepEqual(left.map((n) => n + 0), Array(10).fill(0));
   assert.ok(r.final.transfers.length <= 9);
+  assert.equal(r.final.merged, true);
 });
 
 test('fund label: left over, overspent, uneven', () => {
@@ -183,12 +212,12 @@ test('share text: what each person sends and my account, nothing else', () => {
     { amount: 90000, cat: 'food', payer: 0, share: 'both' },
     { amount: 24000, cat: 'cafe', payer: 1, share: 'both' },
   ]);
-  assert.equal(shareText(noFund, r, ACCOUNT), `🍊 부산 여행 정산\n\nB 38,000원\nA 14,000원\n\n보낼 계좌\n${ACCOUNT}`);
+  assert.equal(shareText(noFund, r, ACCOUNT), `🍅 부산 여행 정산\n\nA 22,000원\nB 30,000원\n\n보낼 계좌\n${ACCOUNT}\n\n서로 보낼 돈\nB → A 8,000원`);
 });
 
 test('share text: no account saved leaves the account part out', () => {
   const r = settle(noFund, [{ amount: 90000, cat: 'food', payer: 0, share: 'both' }]);
-  assert.equal(shareText(noFund, r, ''), '🍊 부산 여행 정산\n\nA → 나 30,000원\nB → 나 30,000원');
+  assert.equal(shareText(noFund, r, ''), '🍅 부산 여행 정산\n\nA → 나 30,000원\nB → 나 30,000원');
 });
 
 test('share text: my account is not shown when nobody sends to me', () => {
@@ -204,9 +233,25 @@ test('share text: transfers to someone else name the receiver', () => {
     { amount: 20000, cat: 'etc', payer: 0, share: 2 },
     { amount: 10000, cat: 'etc', payer: 1, share: 3 },
   ]);
-  assert.match(shareText(four, r, ACCOUNT), /^🧾 약속 정산\n\nB 20,000원\nC → A 10,000원\n\n보낼 계좌/);
+  assert.match(shareText(four, r, ACCOUNT), /^🧾 약속 정산\n\nB 20,000원\n\n보낼 계좌\n.+\n\n서로 보낼 돈\nC → A 10,000원$/);
 });
 
 test('share text: nothing to send', () => {
-  assert.equal(shareText(noFund, settle(noFund, []), ACCOUNT), '🍊 부산 여행 정산\n\n주고받을 돈 없음');
+  assert.equal(shareText(noFund, settle(noFund, []), ACCOUNT), '🍅 부산 여행 정산\n\n주고받을 돈 없음');
+});
+
+test('account label: names the owner when some money goes to someone else', () => {
+  const only = settle(noFund, [{ amount: 90000, cat: 'food', payer: 0, share: 'both' }]);
+  const mixed = settle(noFund, [{ amount: 90000, cat: 'food', payer: 0, share: 'both' }, { amount: 24000, cat: 'cafe', payer: 1, share: 'both' }]);
+  assert.equal(accountLabel(noFund, only), '보낼 계좌');
+  assert.equal(accountLabel(noFund, mixed), '내 계좌');
+  assert.equal(accountLabel({ ...noFund, people: ['윤', 'A', 'B'] }, mixed), '윤 계좌');
+});
+
+test('merged transfers do not pick up stray 1-won lines from rounding', () => {
+  const people = ['a', 'b', 'c', 'd', 'e', 'f'];
+  const r = settle({ ...noFund, people }, [2000, 13000, 16000, 10000, 18000, 35000].map((amount, payer) => ({ amount, cat: 'etc', payer, share: 'both' })));
+  assert.equal(r.final.merged, true);
+  r.final.transfers.forEach((t) => assert.ok(t.amount > 10, JSON.stringify(t)));
+  clears(r);
 });

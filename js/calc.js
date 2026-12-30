@@ -3,6 +3,8 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Calc = api;
 })(typeof self !== 'undefined' ? self : this, function () {
+  const MAX_PAIRS = 10; // more lines than this no longer fit the settle screen
+
   const sum = (list) => list.reduce((acc, e) => acc + e.amount, 0);
   const add = (list) => list.reduce((a, b) => a + b, 0);
 
@@ -39,6 +41,25 @@
     }
   }
 
+  // What each pair owes each other: every payment is owed to the person who paid it,
+  // the fund is owed by its holder, and the two directions of a pair cancel out.
+  function toPairs(trip, expenses) {
+    const { people, fundPerPerson } = trip;
+    const holder = trip.fundHolder || 0;
+    const n = people.length;
+    const owedTo = people.map((_, to) => owedBy(people, expenses.filter((e) => e.payer === to)));
+    const fundOut = owedBy(people, expenses.filter((e) => e.payer === 'fund'));
+    const fundBack = (from, to) => (from === holder ? fundPerPerson - fundOut[to] : 0);
+    const out = [];
+    for (let a = 0; a < n; a += 1) {
+      for (let b = a + 1; b < n; b += 1) {
+        const amount = Math.round(owedTo[b][a] + fundBack(a, b) - owedTo[a][b] - fundBack(b, a)); // a sends b
+        if (amount) out.push(amount > 0 ? { from: a, to: b, amount } : { from: b, to: a, amount: -amount });
+      }
+    }
+    return out.sort((x, y) => x.from - y.from || x.to - y.to);
+  }
+
   // Fund: each person put in fundPerPerson; refund = what they put in minus their share of fund spending.
   function settleFund(trip, expenses) {
     const items = expenses.filter((e) => e.payer === 'fund');
@@ -59,11 +80,17 @@
   }
 
   // Final: personal balance + the fund holder handing back everyone else's share of the fund.
-  function settleFinal(trip, personal, fund) {
+  // Each person sends to whoever paid for them. Only when that list gets too long is it merged into fewer transfers.
+  function settleFinal(trip, expenses, personal, fund) {
     const holder = trip.fundHolder || 0;
     const fundNet = fund.refund.map((v, p) => (p === holder ? v - fund.left : v));
-    const net = personal.diff.map((v, p) => v + fundNet[p]);
-    return { holder, personalNet: personal.diff, fundNet, net, transfers: toTransfers(net) };
+    const base = { holder, personalNet: personal.diff, fundNet };
+    const exact = personal.diff.map((v, p) => v + fundNet[p]);
+    const pairs = trip.people.length === 2 ? [] : toPairs(trip, expenses);
+    const merged = pairs.length > MAX_PAIRS;
+    if (merged || trip.people.length === 2) return { ...base, net: exact, transfers: toTransfers(exact), merged };
+    const net = trip.people.map((_, p) => sum(pairs.filter((t) => t.to === p)) - sum(pairs.filter((t) => t.from === p)));
+    return { ...base, net, transfers: pairs, merged };
   }
 
   function settle(trip, expenses) {
@@ -79,7 +106,7 @@
       hasFund: fund.total > 0 || fund.spent > 0,
       fund,
       personal,
-      final: settleFinal(trip, personal, fund),
+      final: settleFinal(trip, expenses, personal, fund),
       byCat,
     };
   }
@@ -100,17 +127,27 @@
     return same && F.left !== 0 ? `${head} (인당 ${won(Math.abs(F.refund[0]))})` : head;
   }
 
-  // Short message for KakaoTalk: what each person sends, then my account.
+  // Says whose account it is when not all of the money goes there.
+  function accountLabel(trip, r) {
+    if (r.final.transfers.every((t) => t.to === 0)) return '보낼 계좌';
+    return trip.people[0] === '나' ? '내 계좌' : `${trip.people[0]} 계좌`;
+  }
+
+  // Short message for KakaoTalk: what each person sends me, my account, then what the others send each other.
   // Person 0 is the phone's owner, so the account only appears when someone sends to them.
   function shareText(trip, r, account) {
     const names = trip.people;
     const list = r.final.transfers;
     const toMe = !!account && list.some((t) => t.to === 0);
-    const lines = list.map((t) => `${names[t.from]}${toMe && t.to === 0 ? '' : ` → ${names[t.to]}`} ${won(t.amount)}원`);
-    return [`${trip.date ? '🧾' : '🍊'} ${trip.name} 정산`, '',
+    const named = (t) => `${names[t.from]} → ${names[t.to]} ${won(t.amount)}원`;
+    const mine = list.filter((t) => t.to === 0).map((t) => `${names[t.from]} ${won(t.amount)}원`);
+    const others = list.filter((t) => t.to !== 0).map(named);
+    const lines = toMe ? mine : list.map(named);
+    return [`${trip.date ? '🧾' : '🍅'} ${trip.name} 정산`, '',
       ...(lines.length ? lines : ['주고받을 돈 없음']),
-      ...(toMe ? ['', '보낼 계좌', account] : [])].join('\n');
+      ...(toMe ? ['', '보낼 계좌', account] : []),
+      ...(toMe && others.length ? ['', '서로 보낼 돈', ...others] : [])].join('\n');
   }
 
-  return { settle, dayIndex, shareText, fundLabel, signedWon };
+  return { settle, dayIndex, shareText, accountLabel, fundLabel, signedWon };
 });
